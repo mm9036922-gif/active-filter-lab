@@ -1574,10 +1574,11 @@ function openCompPop(field,anchor){
   const host=$('cirScreen').getBoundingClientRect();
   const r=anchor.getBoundingClientRect();
   const w=pop.offsetWidth||252,h=pop.offsetHeight||150;
-  let left=r.left-host.left+r.width/2-w/2;
-  left=Math.max(6,Math.min(left,host.width-w-6));
-  let top=r.bottom-host.top+8;
-  if(top+h>host.height-6)top=Math.max(6,r.top-host.top-h-8);
+  let left=r.right-host.left+14;
+  if(left+w>host.width-6)left=r.left-host.left-w-14;
+  if(left<6)left=Math.max(6,Math.min(r.left-host.left+r.width/2-w/2,host.width-w-6));
+  let top=r.top-host.top+r.height/2-h/2;
+  top=Math.max(6,Math.min(top,host.height-h-6));
   pop.style.left=Math.round(left)+'px';
   pop.style.top=Math.round(top)+'px';
   const inp=$('compIn');
@@ -1729,11 +1730,10 @@ function updateTable(){
   D.stages.forEach((st,i)=>{
     const lab=D.stages.length>1?'Stage '+(i+1):'Filter';
     if(st.type==='lp'||st.type==='hp'){
-      const eqC=Math.abs(st.C1-st.C2)/st.C1<1e-9,eqR=Math.abs(st.R1-st.R2)/st.R1<1e-9;
-      push(lab,eqC?'C1 = C2':'C1',1/(TAU*st.f0*st.R1),st.C1,fmtC,'sets f0 with R1');
-      if(!eqC)push(lab,'C2',1/(TAU*st.f0*st.R2),st.C2,fmtC,'sets f0 with R2');
-      push(lab,eqR?'R1 = R2':'R1',1/(TAU*st.f0*st.C1),st.R1,fmtR,'sets f0 with C1');
-      if(!eqR)push(lab,'R2',1/(TAU*st.f0*st.C2),st.R2,fmtR,'sets f0 with C2');
+      push(lab,'C1',1/(TAU*st.f0*st.R1),st.C1,fmtC,'sets f0 with R1');
+      push(lab,'C2',1/(TAU*st.f0*st.R2),st.C2,fmtC,'sets f0 with R2');
+      push(lab,'R1',1/(TAU*st.f0*st.C1),st.R1,fmtR,'sets f0 with C1');
+      push(lab,'R2',1/(TAU*st.f0*st.C2),st.R2,fmtR,'sets f0 with C2');
       push(lab,'R3',st.R3,st.R3,fmtR,'gain divider, reference value');
       push(lab,'R4',st.R3*(st.ideal.k-1),st.R4,fmtR,'sets K = 3 − 1/Q');
     }else if(st.type==='bp'){
