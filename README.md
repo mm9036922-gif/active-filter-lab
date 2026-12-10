@@ -4,6 +4,8 @@ An interactive single-page workbench for active op-amp filters, built for the El
 
 **Live demo:** https://mm9036922-gif.github.io/active-filter-lab/
 
+**Project report (PDF):** [Active-Filters-Report.pdf](Active-Filters-Report.pdf) - the printable A4 report for the doctor: the design calculation worked by hand, figures taken from the live app, the passive versus active comparison, the eight lab questions with answers, and the op-amp limits.
+
 ## What it does
 
 - **Rotary knobs, not sliders:** every adjustable control is a knob you drag in a circle, turn with the mouse wheel, or set with the arrow keys. Click a knob's value to type an exact number.
