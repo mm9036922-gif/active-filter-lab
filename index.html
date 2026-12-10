@@ -444,8 +444,8 @@ footer{text-align:center;color:var(--dim);padding:26px 16px 90px;font-size:.82re
 
 <!-- ============ 8. LAB QUESTIONS ============ -->
 <section class="panel" id="lab">
-  <div class="ph"><span class="no">08</span><h2>Lab questions</h2><span class="tag" id="quizScore">0 / 0</span></div>
-  <p class="hint">Eight questions the doctor is likely to ask. Answer, then read why. Every answer can be checked against the plots above.</p>
+  <div class="ph"><span class="no">08</span><h2>Lab questions</h2><span class="tag" id="quizScore">0 / 8</span></div>
+  <p class="hint">Eight questions drawn at random from a bank of 96 the doctor is likely to ask, so you get a different set on every load. Answer, then read why. Every answer can be checked against the plots above.</p>
   <div id="quiz"></div>
   <div style="display:flex;gap:8px;margin-top:6px"><button class="btn ghost" id="btnQuizReset">Reset answers</button></div>
 </section>
@@ -546,7 +546,7 @@ footer{text-align:center;color:var(--dim);padding:26px 16px 90px;font-size:.82re
 
 </main>
 
-<footer>Developed for Electronic Circuits 3 Course &copy; 2026 / 2027 - All Rights Reserved. Mustafa Mahmoud Salah.</footer>
+<footer>Developed for Electronic Circuits 3 Course &copy; 2026 / 2027 - All Rights Reserved. Mustafa Mahmoud Salah.<br><a href="Active-Filters-Report.pdf" download>Project report (PDF)</a></footer>
 <script>
 (function(){
 "use strict";
@@ -1562,43 +1562,121 @@ function updateTable(){
 
 /* ================= quiz ================= */
 const QUESTIONS=[
-  {q:'A second-order low-pass has DC gain K and quality factor Q. What is its gain exactly at f0?',
-   o:['K·Q, which equals K/√2 when Q = 0.707','K/2','K','Zero'],
-   a:0,
-   why:'At u = f/f0 = 1 the denominator becomes j/Q, so |H| = K·Q. With Q = 1/√2 that is K/√2, which is −3 dB below the passband: that is why Q = 0.707 is the flat (Butterworth) alignment.'},
-  {q:'The Sallen-Key stage here uses equal resistors and equal capacitors. What is the highest Q a unity-gain version (K = 1) can reach?',
-   o:['0.5','0.707','1','There is no limit'],
-   a:0,
-   why:'With equal parts Q = 1/(3 − K). At K = 1 that is 1/2. To go above 0.5 the stage must have gain, which is why the design uses K = 3 − 1/Q and not a unity-gain follower.'},
-  {q:'In that same equal-component Sallen-Key, which parts set Q?',
-   o:['The R4/R3 ratio through K = 1 + R4/R3','The capacitor value C','The resistor value R','The op-amp supply voltage'],
-   a:0,
-   why:'R and C together set f0 = 1/(2πRC). Q comes from K = 3 − 1/Q, and K is the non-inverting gain 1 + R4/R3. That separation is the practical advantage of the active filter: frequency and Q are tuned by different parts.'},
-  {q:'Two identical Sallen-Key sections are cascaded at the same f0. What is the roll-off two decades above f0?',
-   o:['−80 dB per decade','−40 dB per decade','−20 dB per decade','−120 dB per decade'],
-   a:0,
-   why:'Each second-order section contributes −40 dB/decade, so a cascade of two gives −80 dB/decade, a fourth-order slope. In a real fourth-order design the two sections get different Q (0.541 and 1.307 for Butterworth), not the same Q.'},
-  {q:'In the multiple-feedback band-pass, R3 = Q / ((2Q² − H0)ω0C). When does that design fail?',
-   o:['When 2Q² ≤ H0, so R3 would be zero or negative','When Q is larger than 10','When C is larger than 1 µF','It never fails'],
-   a:0,
-   why:'The denominator must stay positive. A high mid-band gain with a low Q has no solution in this topology, so the page keeps H0 = 1 and puts the gain in the output amplifier instead, and the Q knob is held above 0.71.'},
-  {q:'You want 40 dB of gain at 20 kHz from an LM741 (gain-bandwidth product 1 MHz). What happens?',
-   o:['The closed-loop bandwidth is about 10 kHz, so the stage cannot deliver 40 dB at 20 kHz','Nothing, the op-amp is ideal at audio frequencies','Only the phase changes','The op-amp oscillates'],
-   a:0,
-   why:'Closed-loop bandwidth ≈ fT/Av = 1 MHz / 100 = 10 kHz. Above 10 kHz the loop gain has run out and the response falls at 20 dB/decade, so at 20 kHz you are already 6 dB down and losing more. This is exactly what the "with op-amp limits" curve shows.'},
-  {q:'An LM741 has a slew rate of 0.5 V/µs. What is the largest peak sine it can produce at 100 kHz?',
-   o:['About 0.8 V','About 8 V','About 0.5 V','About 50 V'],
-   a:0,
-   why:'SR = 2πfV, so V = SR/(2πf) = 0.5e6 / (2π·100e3) = 0.80 V peak. Ask for more and the sine turns into a triangle: the amplifier simply cannot move its output faster. The scope shows this and the SLEW lamp lights.'},
-  {q:'In the active twin-T notch, what does the bootstrap fraction k change?',
-   o:['The Q, so the notch gets narrower, while f0 stays where it is','f0, so the notch moves','The op-amp gain only','The output offset'],
-   a:0,
-   why:'A passive twin-T has Q = 0.25 whatever you do. Feeding k·Vout back to the mid node gives Q = 1/(4(1 − k)) with f0 = 1/(2πRC) unchanged, so the null stays on the same frequency and only gets sharper. That is how a 50 Hz hum notch is made narrow enough to leave the voice band alone.'}
+  {q:"A second-order low-pass has DC gain K and quality factor Q. What is its gain exactly at f0?",o:["K times Q, which equals K divided by the square root of 2 when Q = 0.707", "K divided by 2", "K", "Zero"],a:0,why:"At u = f/f0 = 1 the denominator collapses to j/Q, so the magnitude is K times Q. At Q = 0.707 that is K/1.414, which is 3 dB below the passband, and that is why 0.707 is the flat alignment."},
+  {q:"What is the phase of a second-order low-pass at its cutoff frequency?",o:["Minus 90 degrees", "Zero", "Plus 90 degrees", "Minus 180 degrees"],a:0,why:"Every second-order low-pass has the same normalised shape, and at u = 1 the real part of the denominator vanishes, leaving a phase of minus 90 degrees. That is the second way to find the cutoff on the bench."},
+  {q:"What is the phase of a second-order high-pass at its cutoff frequency?",o:["Plus 90 degrees", "Minus 90 degrees", "Zero", "Plus 180 degrees"],a:0,why:"The high-pass numerator is s squared, which adds plus 180 degrees to the low-pass response, so the minus 90 at cutoff becomes plus 90."},
+  {q:"What is the phase of a second-order band-pass at its centre frequency?",o:["Zero degrees", "Minus 90 degrees", "Plus 90 degrees", "Minus 180 degrees"],a:0,why:"The band-pass numerator contributes a single s, so the phase passes through zero exactly at f0, going from plus 90 well below to minus 90 well above."},
+  {q:"Which alignment does Q = 0.707 give a low-pass?",o:["Butterworth: the flattest passband with no peaking", "Chebyshev with 1 dB ripple", "Bessel with maximum delay flatness", "Critically damped with Q = 0.5"],a:0,why:"At Q = 0.707 the gain at f0 is exactly 3 dB below the passband, so the response is as flat as it can be without dipping. Any Q below that sags early, any Q above that peaks."},
+  {q:"For which Q does a second-order low-pass show a peak above its passband gain?",o:["Q above 0.707", "Q exactly 0.707", "Q below 0.707", "Any Q, because the gain at f0 is always K times Q"],a:0,why:"The peak height is K times Q divided by the passband gain K, so the peak exists whenever Q is above 1 over root 2. At Q = 10 the peak is 20 dB high."},
+  {q:"What is the ultimate roll-off of a second-order low-pass?",o:["Minus 40 dB per decade", "Minus 20 dB per decade", "Minus 60 dB per decade", "Minus 80 dB per decade"],a:0,why:"Each pole adds 20 dB per decade, so two poles give 40 dB per decade, which is 12 dB per octave. Read it one decade either side of f0 on the Bode plot."},
+  {q:"What is the ultimate roll-off of a fourth-order filter?",o:["Minus 80 dB per decade", "Minus 40 dB per decade", "Minus 20 dB per decade", "Minus 120 dB per decade"],a:0,why:"Four poles give four times 20 dB per decade. Two cascaded Sallen-Key sections, each second order, produce exactly that slope."},
+  {q:"The minus 3 dB point of a second-order low-pass sits at f0 only for which Q?",o:["Q = 0.707", "Q = 0.5", "Q = 1", "Any Q, by definition"],a:0,why:"Only at Q = 0.707 is the gain at f0 exactly 3 dB below the passband. At Q = 0.5 it is 6 dB below, and at high Q the 3 dB point moves to the edge of the peak."},
+  {q:"How is Q measured from a low-pass response?",o:["Gain at f0 divided by the passband gain", "Passband gain divided by the gain at f0", "f0 divided by the DC gain", "The slope one decade above f0"],a:0,why:"The peak height relative to the flat gain is exactly Q, because the gain at f0 is K times Q. For the band-pass the same number comes from f0 divided by the 3 dB bandwidth."},
+  {q:"For a band-pass, how do Q, centre frequency and bandwidth relate?",o:["Q equals f0 divided by the 3 dB bandwidth", "Q equals the bandwidth divided by f0", "Q equals f0 times the bandwidth", "Q is independent of the bandwidth"],a:0,why:"That is the definition of Q for any resonant circuit. A band-pass at 1 kHz with Q = 10 therefore has a 100 Hz bandwidth."},
+  {q:"A second-order section with Q = 0.5 has which pole configuration?",o:["Two coincident real poles, critically damped", "A complex conjugate pair", "Two real poles far apart", "A single pole"],a:0,why:"Q = 0.5 is the boundary: the damping term equals the natural frequency, so the roots meet on the real axis. Q below 0.5 splits them into two separate real poles."},
+  {q:"A second-order Butterworth low-pass has its passband gain at K. Roughly what is its gain at twice the cutoff frequency?",o:["About minus 12 dB relative to the passband", "About minus 3 dB relative to the passband", "About minus 20 dB relative to the passband", "About minus 6 dB relative to the passband"],a:0,why:"With u = 2 the denominator magnitude is the square root of 9 plus 8, about 4.12, so the gain is 1/4.12 of the passband, which is 12.3 dB down. The Bode plot shows exactly this point."},
+  {q:"Roughly what is the gain of a second-order low-pass one decade above its cutoff, relative to the passband?",o:["About minus 40 dB", "About minus 20 dB", "About minus 12 dB", "About minus 80 dB"],a:0,why:"One decade up is u = 10, so the u squared term dominates and the gain falls as 1/100, which is 40 dB. That single reading is how you confirm the order of the filter."},
+  {q:"A fourth-order Butterworth low-pass is built from two Sallen-Key sections at the same f0. What Q does each section need?",o:["0.541 and 1.307", "0.707 and 0.707", "0.5 and 0.5", "1.307 and 1.307"],a:0,why:"The Butterworth fourth-order polynomial factors into two second-order sections with those Q values. Their product is what keeps the passband flat and the slope at 80 dB per decade."},
+  {q:"In a Sallen-Key low-pass with equal resistors and equal capacitors, what sets f0?",o:["f0 = 1/(2 pi R C)", "f0 = 1/(2 pi R1 R2 C1 C2)", "f0 = 3/(2 pi R C)", "f0 = Q/(2 pi R C)"],a:0,why:"With R1 = R2 = R and C1 = C2 = C the two time constants collapse into one, so a single resistor and a single capacitor value set the cutoff. That is why the page uses equal parts."},
+  {q:"In that equal-component Sallen-Key low-pass, what is the relation between Q and the stage gain K?",o:["Q = 1/(3 - K)", "Q = 3 - K", "Q = K/3", "Q = 1/(2 - K)"],a:0,why:"Comparing the denominator with the standard second-order form gives that relation. It is the whole design: pick Q, then K follows."},
+  {q:"What is the highest Q a unity-gain Sallen-Key low-pass (K = 1) can reach?",o:["0.5", "0.707", "1", "There is no limit"],a:0,why:"With K = 1 the relation gives 1/(3 - 1) = 0.5, which is just two cascaded RC sections in behaviour. To go above 0.5 the stage must have gain."},
+  {q:"Which stage gain K gives Q = 0.707 in an equal-component Sallen-Key low-pass?",o:["About 1.586", "About 1.0", "About 2.0", "About 2.9"],a:0,why:"K = 3 - 1/Q = 3 - 1.414 = 1.586, which is the familiar non-inverting gain of 1 + 0.586 in the feedback divider. That is the value the page uses for the flat alignment."},
+  {q:"Which stage gain K gives Q = 10 in an equal-component Sallen-Key low-pass?",o:["About 2.9", "About 1.586", "About 9.9", "About 3.1"],a:0,why:"K = 3 - 1/10 = 2.9. A high Q needs a stage gain close to 3, and that is also why the response peaks 20 dB at f0."},
+  {q:"A Sallen-Key low-pass uses R1 = R2 = 16 kilo-ohm and C1 = C2 = 10 nanofarad. What cutoff does that give?",o:["About 995 Hz", "About 1 kHz exactly", "About 1.6 kHz", "About 500 Hz"],a:0,why:"f0 = 1/(2 pi times 16000 times 10e-9) = 994.7 Hz. The small distance from 1 kHz is the rounding to standard parts, and the design sheet prints it as the error column."},
+  {q:"In the Sallen-Key low-pass the feedback divider sets K. Which relation does the design sheet use?",o:["R4/R3 = 2 - 1/Q", "R4/R3 = 3 - Q", "R4/R3 = Q - 1", "R4/R3 = 1/Q"],a:0,why:"K = 1 + R4/R3 and K = 3 - 1/Q, so R4/R3 = 2 - 1/Q. For Q = 0.707 the ratio is 0.586, which with R3 = 10 kilo-ohm gives 5.6 kilo-ohm from the E24 series."},
+  {q:"In the Sallen-Key low-pass, which parts set Q?",o:["The R4/R3 ratio, through the stage gain K", "The capacitor value C", "The resistor value R", "The op-amp supply voltage"],a:0,why:"R and C set f0, and the divider ratio sets K, which sets Q. That separation is the practical advantage of the active filter over passive sections."},
+  {q:"You double both capacitors in a Sallen-Key low-pass with equal parts. What happens?",o:["f0 halves and Q stays the same", "f0 doubles and Q halves", "Both f0 and Q halve", "Nothing changes"],a:0,why:"f0 depends on the product R times C, so doubling C halves f0. Q depends only on the gain K, which is set by the resistor divider, so Q does not move."},
+  {q:"You halve R4 in the Sallen-Key low-pass feedback divider. What happens to Q?",o:["Q falls, because K falls", "Q rises, because K falls", "Q stays the same", "Q becomes negative"],a:0,why:"K = 1 + R4/R3, so halving R4 lowers K, and Q = 1/(3 - K) falls with it. In the limit K approaching 3, Q runs away."},
+  {q:"Why does the page use equal resistors and equal capacitors in the Sallen-Key design?",o:["So one RC product sets f0 and the divider alone sets Q", "To make the circuit cheaper only", "To reduce the op-amp gain", "Because unequal parts make the filter unstable"],a:0,why:"Equal parts remove R and C from the Q equation, leaving Q purely a function of the gain. Unequal parts still work but the two knobs interact and the design becomes iterative."},
+  {q:"A unity-gain buffer is used as the Sallen-Key stage. What is the consequence for the response?",o:["Q cannot exceed 0.5, so the filter can never peak", "Q becomes infinite", "f0 doubles", "The roll-off becomes 20 dB per decade"],a:0,why:"With K = 1 the formula gives Q = 0.5, which is the same as two buffered RC sections. That is the trap the doctor looks for: the stage needs gain to shape the response."},
+  {q:"How is the Sallen-Key high-pass obtained from the low-pass?",o:["Swap every resistor for a capacitor and every capacitor for a resistor", "Reverse the op-amp inputs", "Add a second op-amp", "Change the supply polarity"],a:0,why:"The two circuits are duals: series arms become shunt arms. The same algebra then gives the same f0 and the same Q relation, with the numerator turned into s squared."},
+  {q:"What is the gain of the Sallen-Key high-pass at very high frequency?",o:["K, the stage gain", "Zero", "One, whatever K is", "It falls as 1/f"],a:0,why:"At high frequency the series capacitors are shorts and the shunt resistors are the only path, so the stage behaves as the non-inverting amplifier with gain K."},
+  {q:"What is the roll-off of a second-order high-pass below its cutoff?",o:["Minus 40 dB per decade toward low frequency", "Minus 20 dB per decade toward low frequency", "Minus 40 dB per decade toward high frequency", "Zero"],a:0,why:"The response falls as the square of frequency below f0, so it drops 40 dB for every decade you go down. On the Bode plot the left side of the curve is the steep one."},
+  {q:"In the Sallen-Key high-pass, what sets Q?",o:["The same divider ratio R4/R3 through K = 3 - 1/Q", "The value of the series capacitors", "The value of the shunt resistors", "The op-amp bandwidth"],a:0,why:"The Q relation is identical to the low-pass because the denominator is identical. Only the numerator changed, which moves the passband but not the shape."},
+  {q:"A high-pass Sallen-Key with Q = 0.707 has its minus 3 dB point where?",o:["At f0", "At half f0", "At twice f0", "It has no minus 3 dB point"],a:0,why:"For the flat alignment the 3 dB point coincides with f0 for both the low-pass and the high-pass, which is why the same design equation is used for both."},
+  {q:"The multiple-feedback band-pass uses the op-amp in which configuration?",o:["Inverting, so the mid-band gain is negative", "Non-inverting, so the gain is positive", "Unity-gain buffer", "Open loop"],a:0,why:"The signal enters the virtual ground through R1, so the transfer function carries a minus sign. The page plots the magnitude, which is why the sign is easy to miss."},
+  {q:"In the multiple-feedback band-pass, what is the mid-band gain H0 in terms of the resistors?",o:["H0 = R2/(2 R1)", "H0 = R1/(2 R2)", "H0 = R2/R1", "H0 = 2 R2/R1"],a:0,why:"Setting the derivative of the magnitude to zero gives that ratio. With R1 = R2 the mid-band gain is one half, which the page then makes up in the output amplifier."},
+  {q:"Which expression gives R2 in the multiple-feedback band-pass design?",o:["R2 = 2Q/(omega0 C)", "R2 = Q/(omega0 C)", "R2 = omega0 C/(2Q)", "R2 = 1/(2Q omega0 C)"],a:0,why:"R2 sets the impedance level at resonance and carries the factor 2 because the two capacitors are equal. Doubling Q doubles R2 for the same centre frequency."},
+  {q:"When does the multiple-feedback band-pass design have no solution?",o:["When 2Q squared is less than or equal to H0, so R3 would be zero or negative", "When Q is larger than 10", "When C is larger than 1 microfarad", "It never fails"],a:0,why:"R3 = Q/((2Q squared minus H0) omega0 C), so the bracket must stay positive. A high mid-band gain with a low Q has no realisation in this topology."},
+  {q:"With H0 fixed at 1, what is the lowest Q the multiple-feedback band-pass can be built at?",o:["Just above 0.707", "0.5", "1.0", "Any Q down to zero"],a:0,why:"The limit is 2Q squared greater than 1, so Q must exceed 1 over root 2. The page keeps H0 = 1 and holds the Q knob above that value when this topology is selected."},
+  {q:"A band-pass is tuned to 1 kHz with Q = 10. What is its 3 dB bandwidth?",o:["100 Hz", "10 Hz", "1 kHz", "10 kHz"],a:0,why:"Bandwidth is f0 divided by Q, so 1000 divided by 10 gives 100 Hz. Turning the Q knob up narrows the band around the same centre frequency."},
+  {q:"A band-pass at 1 kHz has a measured 3 dB bandwidth of 250 Hz. What is Q?",o:["4", "0.25", "250", "4000"],a:0,why:"Q is f0 divided by the bandwidth, so 1000/250 = 4. This is the measurement route on the bench and it needs no knowledge of the component values."},
+  {q:"What does the band-pass response look like one decade away from f0?",o:["It falls at 20 dB per decade on both sides", "It falls at 40 dB per decade on both sides", "It stays flat", "It rises on one side only"],a:0,why:"A second-order band-pass has a single pole of slope on each side of the peak, so both skirts fall at 20 dB per decade. Only the peak region is shaped by Q."},
+  {q:"What is the Q of a passive twin-T network, with no feedback?",o:["0.25", "0.5", "0.707", "1"],a:0,why:"The passive twin-T is heavily damped, so its null is wide. That is why the active version feeds a fraction of the output back to sharpen it."},
+  {q:"How does the bootstrap fraction k set the Q of the active twin-T?",o:["Q = 1/(4(1 - k))", "Q = 4(1 - k)", "Q = k/4", "Q = 1/(2 - k)"],a:0,why:"Feeding k times the output back to the mid node multiplies the Q by 1/(1 - k). At k = 0 the Q is 0.25, and as k approaches 1 the null becomes arbitrarily sharp."},
+  {q:"What k gives Q = 10 in the active twin-T?",o:["About 0.975", "About 0.9", "About 0.4", "About 0.25"],a:0,why:"Rearranging gives k = 1 - 1/(4Q) = 1 - 1/40 = 0.975. That is a very large feedback fraction, which is why the notch is sensitive to component matching."},
+  {q:"What happens to f0 when you increase the bootstrap fraction k in the twin-T?",o:["Nothing, f0 stays at 1/(2 pi R C)", "f0 falls", "f0 rises", "f0 becomes undefined"],a:0,why:"The feedback changes only the damping, not the frequency at which the two branches cancel. That is what makes the notch usable at 50 Hz with a narrow width."},
+  {q:"A twin-T notch is built from 1 percent parts. Roughly how deep is the null in practice?",o:["About minus 40 dB", "About minus 100 dB", "About minus 3 dB", "It stays infinitely deep"],a:0,why:"The depth is set by how well the branches cancel, and a 1 percent error in one capacitor leaves a residual of roughly 1 percent, which is about 40 dB down. The page draws the ideal null and says so."},
+  {q:"What is the phase behaviour of a notch at f0?",o:["It jumps by 180 degrees", "It passes through zero", "It stays at minus 90 degrees", "It jumps by 90 degrees"],a:0,why:"Below the null the output follows the input, above it the output is inverted, so the phase swings through 180 degrees across a very narrow band."},
+  {q:"What does increasing the bootstrap in a twin-T do to the width of the notch?",o:["It narrows the notch without moving f0", "It widens the notch", "It moves f0 upward", "It removes the notch"],a:0,why:"Higher Q means a narrower stop band, which is exactly what you want for removing 50 Hz hum while leaving speech untouched."},
+  {q:"Two identical Sallen-Key sections with Q = 0.707 are cascaded at the same f0. What is the result?",o:["A response that peaks and then falls faster than a Butterworth", "An exact fourth-order Butterworth", "A second-order response", "A response with 20 dB per decade roll-off"],a:0,why:"The two 3 dB points add to 6 dB at f0 and the pair peaks before rolling off, so it is not maximally flat. Butterworth needs the two different Q values."},
+  {q:"What is the passband gain of each Sallen-Key section in a fourth-order Butterworth built at Q = 0.541 and Q = 1.307?",o:["About 1.15 and about 2.23", "About 1.59 and 1.59", "About 0.54 and 1.31", "About 3.0 and 3.0"],a:0,why:"K = 3 - 1/Q gives 1.152 for the low-Q section and 2.235 for the high-Q one. Their product is the overall passband gain of the cascade."},
+  {q:"What is the combined passband gain of that fourth-order Butterworth pair?",o:["About 2.57, which is about 8.2 dB", "About 1.0, or 0 dB", "About 4.6, or 13 dB", "About 1.59, or 4 dB"],a:0,why:"Multiplying the two stage gains gives 1.152 times 2.235, about 2.57, which is 8.2 dB. Cascading always multiplies the gains."},
+  {q:"Why must the two sections of a fourth-order filter have different Q values?",o:["Only the specific pair of Q values gives a flat passband", "Different Q values are needed to keep the same f0", "Because the op-amps are different", "To make the circuit cheaper"],a:0,why:"The fourth-order polynomial has fixed roots, and each second-order section must carry one conjugate pair. Using equal Q values moves the roots and spoils the flatness."},
+  {q:"An LM741 has a gain-bandwidth product of 1 MHz. You ask for 40 dB of closed-loop gain. What bandwidth do you get?",o:["About 10 kHz", "About 100 kHz", "About 1 MHz", "About 40 kHz"],a:0,why:"40 dB is a gain of 100, and the available bandwidth is fT divided by the gain, so 1 MHz / 100 = 10 kHz. Above that the loop gain runs out."},
+  {q:"The same LM741 at a closed-loop gain of 10 has roughly what bandwidth?",o:["About 100 kHz", "About 10 kHz", "About 1 MHz", "About 500 kHz"],a:0,why:"fT divided by 10 gives 100 kHz. Every doubling of gain halves the bandwidth, which is the trade the gain-bandwidth product describes."},
+  {q:"A TL072 has fT = 3 MHz. At a stage gain of 10, where does its response start to droop?",o:["About 300 kHz", "About 30 kHz", "About 3 MHz", "About 1.5 MHz"],a:0,why:"3 MHz divided by 10 is 300 kHz. Beyond that the page adds one pole at fT/K and the curve bends downward at 20 dB per decade."},
+  {q:"An OPA2134 has fT = 8 MHz. At a stage gain of 4, what is the available bandwidth?",o:["About 2 MHz", "About 8 MHz", "About 500 kHz", "About 32 MHz"],a:0,why:"8 MHz divided by 4 is 2 MHz, so this op-amp keeps a 20 kHz audio stage comfortably inside its loop-gain budget."},
+  {q:"You need 40 dB at 20 kHz from an LM741. What happens?",o:["The closed-loop bandwidth is 10 kHz, so the stage is already about 6 dB short at 20 kHz", "Nothing, the op-amp is ideal at audio frequencies", "Only the phase changes", "The op-amp oscillates"],a:0,why:"One decade above the 10 kHz bandwidth the response is 20 dB down, and at 20 kHz it is about 6 dB down. The with-limits curve on the Bode plot shows exactly that."},
+  {q:"How does the page model the gain-bandwidth limit?",o:["It adds one pole at fT/K for each stage", "It clips the output at the rails", "It adds a fixed 3 dB loss", "It ignores it"],a:0,why:"That single-pole approximation is the standard first-order model of an op-amp running out of loop gain, and it reproduces the droop seen on real parts."},
+  {q:"Above the gain-bandwidth limit, at what rate does the response fall?",o:["20 dB per decade, one extra pole", "40 dB per decade", "6 dB per octave more than the filter order", "It stops falling"],a:0,why:"One extra pole adds 20 dB per decade on top of the filter's own slope, which is why a fast filter built on a slow op-amp loses its stopband steepness."},
+  {q:"Which op-amp in the page gives the widest usable bandwidth?",o:["OPA2134, fT = 8 MHz", "LM741, fT = 1 MHz", "TL072, fT = 3 MHz", "The ideal one, because it has no poles"],a:0,why:"Among the three real parts the OPA2134 has the highest gain-bandwidth product. The ideal model has no poles at all, so it never droops, but it is not a part you can buy."},
+  {q:"You double the stage gain K in a Sallen-Key section. What happens to the frequency at which the op-amp limit starts to bite?",o:["It halves, because the limit is fT/K", "It doubles", "It stays the same", "It disappears"],a:0,why:"More closed-loop gain leaves less loop gain at any frequency, so the droop starts earlier. That is why high-Q Sallen-Key stages are the ones that suffer first."},
+  {q:"An LM741 has a slew rate of 0.5 V per microsecond. What is the largest peak sine it can deliver at 100 kHz?",o:["About 0.8 V", "About 8 V", "About 0.5 V", "About 50 V"],a:0,why:"Vpk = SR/(2 pi f) = 0.5e6/(2 pi times 1e5) = 0.796 V. Ask for more and the sine turns into a triangle, and the SLEW lamp lights."},
+  {q:"What slew rate is needed for a 10 V peak sine at 50 kHz?",o:["About 3.1 V per microsecond", "About 0.31 V per microsecond", "About 31 V per microsecond", "About 1 V per microsecond"],a:0,why:"SR = 2 pi f Vpk = 2 pi times 50e3 times 10 = 3.14e6 V per second, which is 3.14 V per microsecond. The LM741 at 0.5 cannot do it."},
+  {q:"What slew rate is needed for a 1 V peak sine at 1 MHz?",o:["About 6.3 V per microsecond", "About 0.63 V per microsecond", "About 63 V per microsecond", "About 2 V per microsecond"],a:0,why:"2 pi times 1e6 times 1 gives 6.28e6 V per second, or 6.28 V per microsecond. Only the faster op-amps in the list can follow it."},
+  {q:"A TL072 has a slew rate of 13 V per microsecond. What limits a 20 kHz sine first?",o:["The supply rails, because 13 V per microsecond would allow about 100 V peak", "The slew rate, at about 1 V peak", "The gain-bandwidth product at 20 kHz", "Nothing, both are comfortable"],a:0,why:"13e6/(2 pi times 2e4) is about 103 V peak, far beyond the rails. So the output clips at about 13.5 V long before slew limiting appears."},
+  {q:"What happens to the oscilloscope trace when the slew rate is exceeded?",o:["The sine becomes a triangle, because the output moves at its maximum slope", "The sine becomes a square", "The amplitude grows", "The frequency doubles"],a:0,why:"Once the demanded slope exceeds the slew rate the amplifier runs at constant slope, which is exactly a triangle wave. The spectrum then fills with odd harmonics."},
+  {q:"You double the frequency of a sine at fixed peak amplitude. What does that do to the slew demand?",o:["It doubles", "It halves", "It stays the same", "It quadruples"],a:0,why:"The demanded slope is 2 pi f Vpk, so it is linear in frequency. That is why the maximum clean amplitude falls as 1/f."},
+  {q:"An LM741 delivers 10 V peak at 1 kHz. Is it slew limited?",o:["No, it needs only about 0.063 V per microsecond against a 0.5 limit", "Yes, it needs 6.3 V per microsecond", "Yes, it needs 0.5 V per microsecond exactly", "It cannot be determined"],a:0,why:"2 pi times 1e3 times 10 is 62.8e3 V per second, or 0.063 V per microsecond, eight times inside the limit. Slew trouble is a high-frequency problem."},
+  {q:"What does the SLEW lamp on the page indicate?",o:["That the demanded output slope exceeds the op-amp slew rate", "That the output has reached the supply rails", "That the filter is oscillating", "That the tolerance cloud is active"],a:0,why:"It is computed from the same 2 pi f Vpk comparison the theory section gives, so it lights exactly when the trace starts to look like a triangle."},
+  {q:"On plus and minus 15 V rails, roughly what peak output can an LM741 reach?",o:["About 13 V", "About 15 V", "About 10 V", "About 5 V"],a:0,why:"The output stage needs headroom, so the swing stops about 2 V short of each rail. The page clips the trace at that level and lights the CLIP lamp."},
+  {q:"What peak output does a TL072 reach on the same rails?",o:["About 13.5 V", "About 13 V", "About 15 V", "About 12 V"],a:0,why:"The TL072 sits slightly closer to the rails than the LM741, so the page uses 13.5 V for it and for the OPA2134."},
+  {q:"What rails does the ideal op-amp model in the page use?",o:["Plus and minus 15 V, with no poles and no slew limit", "Plus and minus 5 V", "Plus and minus 13 V", "It has no rails at all"],a:0,why:"The ideal model keeps the same supply so the comparison is fair: same rails, but no gain-bandwidth droop and no slew limit."},
+  {q:"A clipped sine appears in the harmonic spectrum as what?",o:["New odd harmonics at 3f, 5f and beyond", "A single line at f", "An unchanged spectrum", "Only even harmonics"],a:0,why:"A symmetric clip keeps the half-wave symmetry of the sine, so only odd harmonics appear. Their level rises quickly as the clip gets harder."},
+  {q:"You ask for a 20 V peak output from an op-amp on plus and minus 15 V rails. What happens?",o:["The tops and bottoms flatten at the rail headroom and the CLIP lamp lights", "The output reaches 20 V because the gain is high", "The frequency shifts", "The op-amp shuts down"],a:0,why:"The output cannot exceed the rails minus headroom, so the waveform is limited and the shape becomes a flat-topped sine, which is distortion."},
+  {q:"Does clipping change the fundamental amplitude of the output?",o:["Yes, it reduces it and adds harmonics at the same time", "No, only the harmonics change", "No, the fundamental grows", "It doubles the fundamental"],a:0,why:"Once the peaks are cut the fundamental component falls below what a clean sine of that amplitude would give, and the missing energy shows up as harmonics."},
+  {q:"Which capacitor values does the E6 series offer per decade?",o:["1.0, 1.5, 2.2, 3.3, 4.7 and 6.8", "1.0, 1.2, 1.5, 1.8, 2.2 and 2.7", "Only 1.0 and 10", "Every value from 1.0 to 9.9"],a:0,why:"Six steps per decade is the E6 grid, which is what film capacitors are commonly stocked in. The design engine picks from those six."},
+  {q:"Why does the design aim for a resistor near 10 kilo-ohm?",o:["Bias current and stray capacitance both stay small there", "It is the cheapest value", "It gives the highest Q", "It removes the need for a capacitor"],a:0,why:"Too low loads the op-amp output and wastes current, too high lets bias current and board leakage shift the response. Ten kilo-ohm is the usual compromise."},
+  {q:"What does the error column on the design sheet compare?",o:["The response from the chosen standard parts against the value the knobs asked for", "The measured value against the simulated value", "The op-amp model against the ideal one", "The capacitor tolerance against the resistor tolerance"],a:0,why:"It is the honest answer to what the board will really do: the knobs give a target, E24 and E6 give the parts, and the error is the distance between them."},
+  {q:"What tolerances does the page assume when the tolerance cloud is switched on?",o:["1 percent resistors and 5 percent capacitors", "5 percent resistors and 1 percent capacitors", "1 percent for both", "10 percent for both"],a:0,why:"Those are the tolerances of the parts the E24 and E6 series are usually bought in, and the cloud shows how far f0 and Q can drift with them."},
+  {q:"A resistor chosen from E24 lands 5 percent above the ideal value. What happens to f0 in a Sallen-Key low-pass?",o:["It falls by about 5 percent, because f0 goes as 1/R", "It rises by about 5 percent", "It does not change", "It falls by 10 percent"],a:0,why:"f0 is inversely proportional to R, so a larger resistor gives a lower cutoff. The design sheet recomputes and shows the exact error."},
+  {q:"Why does the design pick the capacitor first and then the resistor?",o:["Capacitors come in coarser steps, so R is used to land near the target", "Resistors are more expensive", "Capacitors are more accurate", "The op-amp needs a specific capacitor"],a:0,why:"E6 has six values per decade against E24's twenty-four, so the capacitor fixes the rough position and the resistor does the fine adjustment."},
+  {q:"With R = 15 kilo-ohm and C = 10 nanofarad, what is f0?",o:["About 1.06 kHz", "About 995 Hz", "About 1.5 kHz", "About 660 Hz"],a:0,why:"1/(2 pi times 15000 times 10e-9) = 1061 Hz. Both 15 k and 10 n are standard values, so the error against a 1 kHz target is small."},
+  {q:"Where does the tolerance in Q come from in a Sallen-Key low-pass?",o:["The R4/R3 ratio, so 1 percent resistors keep Q within about 2 percent", "The capacitor tolerance only", "The supply voltage", "The op-amp offset"],a:0,why:"Q depends on K, and K depends on a resistor ratio. Ratios of same-series resistors track each other, which is why Q is much more stable than f0."},
+  {q:"Why not simply use the exact computed component values instead of E24 and E6?",o:["Because parts are only sold in the standard series", "Because exact values are unstable", "Because exact values cost more power", "Because the op-amp cannot drive them"],a:0,why:"A design that needs 15.92 kilo-ohm cannot be built; it must be rounded to 16 k. Showing the error that rounding costs is the point of the design sheet."},
+  {q:"How does the page compute the harmonic lines?",o:["Each harmonic is pushed through the filter's own transfer function exactly", "It runs an FFT on a sampled waveform", "It uses a windowed DFT", "It measures them from the scope trace"],a:0,why:"The generator is periodic and its Fourier series is known, so each line is multiplied by the exact transfer function at that frequency. No sampling means no leakage and no window."},
+  {q:"A square wave's harmonics fall in which pattern?",o:["Odd harmonics only, falling as 1/n", "All harmonics, falling as 1/n", "Odd harmonics, falling as 1/n squared", "Even harmonics only"],a:0,why:"The square wave has half-wave symmetry, so even harmonics cancel. The amplitude of the n-th odd harmonic is proportional to 1/n."},
+  {q:"A triangle wave's harmonics fall faster than a square wave's. By what pattern?",o:["As 1/n squared", "As 1/n", "As 1/n cubed", "They do not fall"],a:0,why:"The triangle is the integral of a square, which divides each harmonic by n again. That is why a triangle sounds softer than a square."},
+  {q:"You pass a square wave through a low-pass filter. What does the spectrum show?",o:["The high harmonics fall away, so the edges of the waveform round off", "All harmonics drop equally", "Only the fundamental survives instantly", "New harmonics appear"],a:0,why:"The filter multiplies each line by its magnitude response, so the higher lines are attenuated more. In the time domain that shows as rounded edges."},
+  {q:"A notch filter is set to 50 Hz on a signal with 50 Hz hum. What does the spectrum show?",o:["The 50 Hz line is removed and the neighbouring lines stay", "Every line is reduced", "Only the even harmonics go", "The fundamental moves"],a:0,why:"A notch is narrow: it removes the line at its centre and leaves the rest, which is why it can clean hum without dulling speech."},
+  {q:"On a real bench, how do you find the cutoff frequency of a low-pass?",o:["Sweep until the output is 3 dB below the passband, or the phase is minus 90 degrees", "Sweep until the output is half the input in volts", "Sweep until the output is zero", "Read the generator dial"],a:0,why:"The two definitions agree for the flat alignment and either can be used. The design sheet gives the number you are checking against."},
+  {q:"How do you measure Q on the bench for a low-pass?",o:["Divide the gain at f0 by the passband gain", "Divide f0 by the DC gain", "Read the phase at f0", "Measure the output resistance"],a:0,why:"The peak height relative to the flat gain is Q itself, because the gain at f0 is K times Q. For a band-pass you divide f0 by the 3 dB bandwidth instead."},
+  {q:"How do you confirm the order of the filter from measurements?",o:["Read the magnitude one decade above and below f0", "Count the components", "Measure the supply current", "Measure the phase at DC"],a:0,why:"40 dB per decade means second order, 80 means fourth. The Bode plot prints the same slope, so the two can be compared directly."},
+  {q:"How do you check the slew-rate limit on the bench?",o:["Raise the amplitude until the tops flatten into a triangle and compare with SR/(2 pi f)", "Raise the frequency until the output disappears", "Change the op-amp", "Measure the input impedance"],a:0,why:"The predicted maximum peak is SR divided by 2 pi f, so the amplitude at which the shape breaks is the number to compare. The scope on the page shows the same break."},
+  {q:"How do you check the gain-bandwidth limit on the bench?",o:["Raise the frequency until the output falls short of the design and compare with fT/K", "Raise the amplitude until it clips", "Change the capacitor", "Measure the offset voltage"],a:0,why:"Above fT/K the loop gain has run out, so the measured response drops below the ideal curve. The with-limits trace on the Bode plot shows where."},
+  {q:"A second-order low-pass measures 6 dB down at f0 instead of 3 dB. What does that suggest?",o:["The Q is about 0.5, lower than the 0.707 design target", "The Q is about 1", "The filter is third order", "The op-amp is slew limiting"],a:0,why:"At Q = 0.5 the gain at f0 is exactly half the passband, which is 6 dB down. The likely cause is a stage gain lower than the design value."},
+  {q:"In the multiple-feedback band-pass the design keeps H0 = 1. Why?",o:["Because a high gain with a low Q has no solution, so the gain is moved to the output amplifier", "Because the op-amp cannot give gain", "Because the capacitors would be too large", "Because Q must equal H0"],a:0,why:"R3 stays positive only while 2Q squared exceeds H0, so the page fixes H0 at 1 and lets the output stage supply gain. The Q knob is held above 0.707 for this topology."},
+  {q:"What is the highest Q a unity-gain Sallen-Key high-pass can reach?",o:["0.5", "0.707", "1", "There is no limit"],a:0,why:"The Q relation is the same as for the low-pass, so K = 1 gives 0.5. The high-pass needs stage gain for exactly the same reason."}
 ];
-let quizState=QUESTIONS.map(()=>-1);
+
+const PICK=8;
+let SESSION=[];
+function drawSession(){
+  const idx=QUESTIONS.map((_,i)=>i);
+  for(let i=idx.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));const t=idx[i];idx[i]=idx[j];idx[j]=t;}
+  SESSION=idx.slice(0,PICK).map(k=>{
+    const q=QUESTIONS[k];
+    const ord=q.o.map((_,j)=>j);
+    for(let i=ord.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));const t=ord[i];ord[i]=ord[j];ord[j]=t;}
+    return {q:q.q,o:ord.map(j=>q.o[j]),a:ord.indexOf(q.a),why:q.why};
+  });
+}
+drawSession();
+let quizState=SESSION.map(()=>-1);
 function buildQuiz(){
   const wrap=$('quiz');
-  wrap.innerHTML=QUESTIONS.map((q,i)=>
+  wrap.innerHTML=SESSION.map((q,i)=>
     '<div class="q" id="q'+i+'"><div class="qt">'+(i+1)+'. '+q.q+'</div><div class="opts">'+
     q.o.map((o,j)=>'<button class="opt" data-q="'+i+'" data-o="'+j+'">'+o+'</button>').join('')+
     '</div><div class="fb">'+q.why+'</div></div>').join('');
@@ -1610,12 +1688,12 @@ function buildQuiz(){
       const box=$('q'+qi);
       box.classList.add('answered');
       box.querySelectorAll('.opt').forEach((x,j)=>{
-        if(j===QUESTIONS[qi].a)x.classList.add('right');
+        if(j===SESSION[qi].a)x.classList.add('right');
         else if(j===oi)x.classList.add('wrong');
       });
       const done=quizState.filter(v=>v>=0).length;
-      const right=quizState.filter((v,i)=>v===QUESTIONS[i].a).length;
-      $('quizScore').textContent=right+' / '+done+(done<QUESTIONS.length?' answered':' answered, all correct answers: '+QUESTIONS.length);
+      const right=quizState.filter((v,i)=>v===SESSION[i].a).length;
+      $('quizScore').textContent=right+' / '+done+(done<SESSION.length?' answered':' answered, all correct answers: '+SESSION.length);
     });
   });
 }
@@ -1759,7 +1837,7 @@ function bindUI(){
   $('btnSound').addEventListener('click',()=>{audio?stopAudio():startAudio();});
   $('btnPrint').addEventListener('click',()=>window.print());
   $('btnQuizReset').addEventListener('click',()=>{
-    quizState=QUESTIONS.map(()=>-1);buildQuiz();$('quizScore').textContent='0 / 0';
+    drawSession();quizState=SESSION.map(()=>-1);buildQuiz();$('quizScore').textContent='0 / '+SESSION.length;
   });
   $('btnCopy').addEventListener('click',()=>{
     const txt=designText();
@@ -1810,9 +1888,11 @@ function savePng(cv,name){
     '<linearGradient id="kcap" x1="0" y1="0" x2="0.3" y2="1"><stop offset="0" stop-color="#4e5a6d"/><stop offset="1" stop-color="#171d25"/></linearGradient>'+
     '</defs></svg>');
   document.querySelectorAll('.knob[data-k]').forEach(el=>{knobs[el.dataset.k]=new Knob(el,el.dataset.k);});
+  drawSession();
+  quizState=SESSION.map(()=>-1);
   buildQuiz();
   bindUI();
-  $('quizScore').textContent='0 / 0';
+  $('quizScore').textContent='0 / '+SESSION.length;
   const parts=location.hash.replace('#','').split('-');
   for(const t of parts){
     if(['sklp','skhp','mfbp','notch'].indexOf(t)>=0){state.topo=t;if(t==='mfbp'&&state.q<1)state.q=2;}
