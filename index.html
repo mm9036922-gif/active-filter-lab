@@ -138,6 +138,26 @@ code{font-family:var(--mono);font-size:.85em;background:#0b0f14;border:1px solid
 .screen{background:#05080b;border:1px solid var(--line);border-radius:12px;padding:5px;box-shadow:inset 0 0 40px #000, 0 10px 30px -20px #000}
 #cirSvg svg{max-width:1000px;margin:0 auto}
 canvas{width:100%;display:block;border-radius:8px;background:#060a0d}
+/* ---------- editable component values ---------- */
+.cirScreen{position:relative}
+.cmp{cursor:pointer}
+.cmp .hit{fill:transparent}
+.cmp:hover .hit,.cmp:focus-visible .hit{fill:#ffd2571f}
+.cmp:hover .rv,.cmp:focus-visible .rv{fill:#ffd257}
+.pop{position:absolute;z-index:30;width:252px;max-width:calc(100% - 10px);background:#0c1118;border:1px solid #2b3644;border-radius:12px;padding:10px 11px 9px;box-shadow:0 18px 44px #000d;font:500 .78rem/1.35 system-ui;color:#cfd8e6}
+.pop[hidden]{display:none}
+.pop h4{margin:0 0 3px;font:700 .82rem system-ui;color:#e9eef6}
+.pop .pnow{font:700 .8rem var(--mono);color:#3ad6c4;margin-bottom:8px}
+.pop .pchips{display:flex;flex-wrap:wrap;gap:5px;margin-bottom:8px}
+.pop .pchips button{background:#131a23;border:1px solid #2b3644;border-radius:7px;color:#cfd8e6;font:600 .72rem var(--mono);padding:4px 6px;cursor:pointer}
+.pop .pchips button:hover{border-color:#3ad6c4;color:#fff}
+.pop .prow{display:flex;gap:6px;align-items:center}
+.pop input{flex:1 1 auto;min-width:0;background:#070b0f;border:1px solid #2b3644;border-radius:7px;color:#fff;font:600 .76rem var(--mono);padding:6px 7px}
+.pop .prow button{background:#1b2430;border:1px solid #2b3644;border-radius:7px;color:#cfd8e6;font:700 .74rem system-ui;padding:6px 9px;cursor:pointer}
+.pop .prow button.go{background:#1f7a4d;border-color:#2ea36a;color:#eafff3}
+.pop .pmsg{margin-top:6px;font-size:.72rem;color:#ffb4a8;min-height:1.05em}
+.pop .pnote{margin-top:5px;font-size:.7rem;color:#8b95a6}
+.pop.fixedPop{position:fixed;left:50%!important;top:50%!important;transform:translate(-50%,-50%);width:min(92vw,320px);max-width:none;z-index:80}
 .toolbar{display:flex;gap:6px;flex-wrap:wrap;align-items:center;margin-bottom:10px}
 .legend{display:flex;gap:14px;flex-wrap:wrap;font-size:.76rem;color:var(--mut);margin-top:8px}
 .legend b{display:inline-block;width:11px;height:3px;border-radius:2px;margin-right:5px;vertical-align:middle}
@@ -332,9 +352,10 @@ footer{text-align:center;color:var(--dim);padding:26px 16px 90px;font-size:.82re
 <!-- ============ 2. CIRCUIT ============ -->
 <section class="panel" id="circuit">
   <div class="ph"><span class="no">02</span><h2>Circuit on the bench</h2><span class="tag" id="cirTag">Sallen-Key low-pass</span></div>
-  <p class="hint">The schematic redraws itself for the chosen topology and prints the component values that the knobs just designed. Standard E24 resistors and E6 capacitors are used, so the frequency you get is the frequency the parts really give.</p>
-  <div class="screen" style="padding:10px;background:#070b0f">
+  <p class="hint">The schematic redraws itself for the chosen topology and prints the component values that the knobs just designed. Standard E24 resistors and E6 capacitors are used, so the frequency you get is the frequency the parts really give. The knobs stay the main control; tapping a printed value lets you set that one part exactly and the plots and knobs follow it.</p>
+  <div class="screen cirScreen" id="cirScreen" style="padding:10px;background:#070b0f">
     <div id="cirSvg"></div>
+    <div class="pop" id="compPop" hidden></div>
   </div>
   <div class="legend">
     <span><b style="background:#ffd257"></b>signal in</span>
@@ -611,7 +632,8 @@ const state={
   topo:'sklp',order:2,fc:1000,q:0.707,gainDb:0,supply:15,
   opamp:'ideal',real:false,tol:false,
   tdivIdx:6,vdivIdx:4,trig:0,autoT:true,autoV:true,
-  axisLog:true,unitDb:true
+  axisLog:true,unitDb:true,
+  comps:null
 };
 
 const TOPO_NAME={sklp:'Sallen-Key low-pass',skhp:'Sallen-Key high-pass',mfbp:'MFB band-pass',notch:'Twin-T notch'};
@@ -637,7 +659,7 @@ const KGET={
 };
 const KSET={
   freq:v=>state.freq=v,amp:v=>state.amp=v,offset:v=>state.offset=v,duty:v=>state.duty=v,
-  fc:v=>state.fc=v,q:v=>state.q=v,gain:v=>state.gainDb=v,supply:v=>state.supply=v,
+  fc:v=>{state.fc=v;state.comps=null;},q:v=>{state.q=v;state.comps=null;},gain:v=>state.gainDb=v,supply:v=>state.supply=v,
   tdiv:v=>{state.tdivIdx=v;state.autoT=false;},vdiv:v=>{state.vdivIdx=v;state.autoV=false;},
   trig:v=>state.trig=v
 };
@@ -839,7 +861,7 @@ function skStage(type,fc,q){
   const kAct=1+(R4||0)/R3;
   const f0=1/(TAU*R*C);
   const qAct=1/(3-kAct);
-  return {type:type,f0:f0,q:qAct,k:kAct,C:C,R:R,R3:R3,R4:R4,
+  return {type:type,f0:f0,q:qAct,k:kAct,C:C,R:R,R1:R,R2:R,C1:C,C2:C,R3:R3,R4:R4,
     ideal:{C:cIdeal,R:rIdeal,R3:1e4,R4:r4Ideal,k:kIdeal,f0:fc,q:q}};
 }
 function mfbStage(fc,q){
@@ -864,7 +886,7 @@ function mfbStage(fc,q){
   const f0=(1/(TAU*C))*Math.sqrt((R1+R3)/(R1*R2*R3));
   const qAct=0.5*Math.sqrt(R2*(R1+R3)/(R1*R3));
   const h0=R2/(2*R1);
-  return {type:'bp',f0:f0,q:qAct,k:-h0,C:C,R1:R1,R2:R2,R3:R3,
+  return {type:'bp',f0:f0,q:qAct,k:-h0,C:C,C1:C,C2:C,R1:R1,R2:R2,R3:R3,
     ideal:{C:cIdeal,R1:r1I,R2:r2I,R3:r3I,f0:fc,q:q}};
 }
 function notchStage(fc,q){
@@ -879,14 +901,63 @@ function notchStage(fc,q){
   const R5=r5Ideal<=0.5?0:(snap(r5Ideal,E24,1,4.7e6)||r5Ideal);
   const kAct=R5===0?1:R6/(R5+R6);
   const qAct=1/(4*(1-kAct));
-  return {type:'notch',f0:f0,q:qAct,k:1,C:C,R:R,R5:R5,R6:R6,
+  return {type:'notch',f0:f0,q:qAct,k:1,C:C,R:R,R1:R,R2:R,R3:R/2,C1:C,C2:C,C3:C*2,R5:R5,R6:R6,
     ideal:{C:cIdeal,R:1/(w0*cIdeal),R5:r5Ideal,f0:fc,q:q}};
+}
+
+/* Snapshot of the parts a stage is built from, and the inverse: a stage rebuilt
+   from those parts. Editing a printed value goes through here, so the plots, the
+   readouts and the knobs all come from the same numbers as the schematic. */
+function compSnap(st){
+  if(st.type==='lp'||st.type==='hp')return {type:st.type,R1:st.R1,R2:st.R2,C1:st.C1,C2:st.C2,R3:st.R3,R4:st.R4};
+  if(st.type==='bp')return {type:'bp',R1:st.R1,R2:st.R2,R3:st.R3,C1:st.C1,C2:st.C2};
+  return {type:'notch',R1:st.R1,C1:st.C1,R5:st.R5,R6:st.R6};
+}
+function stageFromComps(c){
+  if(c.type==='lp'||c.type==='hp'){
+    const K=1+(c.R4||0)/c.R3;
+    const w0=1/Math.sqrt(c.R1*c.R2*c.C1*c.C2);
+    const f0=w0/TAU;
+    const dq=c.type==='lp'
+      ?w0*(c.C2*(c.R1+c.R2)+c.R1*c.C1*(1-K))
+      :w0*(c.R2*(c.C1+c.C2)+c.R1*c.C1*(1-K));
+    const q=dq>0?1/dq:Infinity;
+    const cIdeal=1/(w0*1e4),rIdeal=1/(w0*cIdeal),kIdeal=isFinite(q)?3-1/q:1;
+    return {type:c.type,f0:f0,q:q,k:K,C:c.C1,R:c.R1,R1:c.R1,R2:c.R2,C1:c.C1,C2:c.C2,R3:c.R3,R4:c.R4,
+      ideal:{C:cIdeal,R:rIdeal,R3:1e4,R4:1e4*(kIdeal-1),k:kIdeal,f0:f0,q:q}};
+  }
+  if(c.type==='bp'){
+    const C=c.C1;
+    const f0=(1/(TAU*C))*Math.sqrt((c.R1+c.R3)/(c.R1*c.R2*c.R3));
+    const q=0.5*Math.sqrt(c.R2*(c.R1+c.R3)/(c.R1*c.R3));
+    const h0=c.R2/(2*c.R1);
+    const w0=TAU*f0;
+    const cIdeal=1/(w0*1e4);
+    const den=2*q*q-1;
+    return {type:'bp',f0:f0,q:q,k:-h0,C:C,C1:C,C2:C,R1:c.R1,R2:c.R2,R3:c.R3,
+      ideal:{C:cIdeal,R1:q/(w0*cIdeal),R2:2*q/(w0*cIdeal),R3:den>0?q/(den*w0*cIdeal):Infinity,f0:f0,q:q}};
+  }
+  const f0=1/(TAU*c.R1*c.C1);
+  const kAct=c.R6/(c.R5+c.R6);
+  const q=kAct<1?1/(4*(1-kAct)):Infinity;
+  const cIdeal=1/(TAU*f0*1e4);
+  const kIdeal=isFinite(q)?1-1/(4*q):0;
+  return {type:'notch',f0:f0,q:q,k:1,C:c.C1,R:c.R1,R1:c.R1,R2:c.R1,R3:c.R1/2,C1:c.C1,C2:c.C1,C3:2*c.C1,R5:c.R5,R6:c.R6,
+    ideal:{C:cIdeal,R:1/(TAU*f0*cIdeal),R5:kIdeal>0?1e4*(1/kIdeal-1):0,f0:f0,q:q}};
 }
 
 function design(){
   const fc=state.fc,q=state.q;
   const d={stages:[],comps:[],warn:[],notes:[]};
-  if(state.topo==='sklp'||state.topo==='skhp'){
+  const cm=state.comps;
+  const fromComps=!!(cm&&cm.topo===state.topo&&cm.order===state.order&&cm.stages&&cm.stages.length);
+  if(fromComps){
+    d.stages=cm.stages.map(c=>stageFromComps(c));
+    if(!(d.stages[0].f0>0)||!isFinite(d.stages[0].f0)){state.comps=null;return design();}
+    /* the knobs follow the parts that are actually in the circuit */
+    state.fc=clamp(d.stages[0].f0,10,50000);
+    if(state.order===2&&isFinite(d.stages[0].q))state.q=clamp(d.stages[0].q,0.5,20);
+  }else if(state.topo==='sklp'||state.topo==='skhp'){
     const type=state.topo==='sklp'?'lp':'hp';
     const qs=state.order===4?[0.5412,1.3066]:[q];
     qs.forEach((qq,i)=>{d.stages.push(skStage(type,fc,qq));});
@@ -900,11 +971,12 @@ function design(){
   if(av>1.001){const div=bestDivider(av-1,1e3,1e5);Rg=div[0];Rf=div[1];}
   const rfIdeal=1e4*(av-1);
   const avAct=Rf===0?1:1+Rf/Rg;
-  d.av=avAct;d.Rf=Rf;d.Rg=Rg;d.avIdeal=av;d.rfIdeal=rfIdeal;
+  d.av=avAct;d.Rf=Rf;d.Rg=Rg;d.avIdeal=avAct;d.rfIdeal=rfIdeal;
   d.Ktot=d.stages.reduce((a,s)=>a*Math.abs(s.k),1);
   d.gainTot=d.Ktot*avAct;
   d.op=OPS[state.opamp];
   d.rail=Math.max(1,state.supply-d.op.head);
+  if(!fromComps)state.comps={topo:state.topo,order:state.order,stages:d.stages.map(compSnap)};
   return d;
 }
 let D=design();
@@ -1357,7 +1429,12 @@ function drawCompare(){
 }
 
 /* ================= schematic ================= */
-function schR(x,y,dir,lab,val){
+function cmpGroup(f,valTxt,hx,hy,hw,hh){
+  if(!f)return valTxt;
+  return '<g class="cmp" data-f="'+f+'" tabindex="0" role="button" aria-label="set '+f+'">'+
+    '<rect class="hit" x="'+hx+'" y="'+hy+'" width="'+hw+'" height="'+hh+'" rx="5"/>'+valTxt+'</g>';
+}
+function schR(x,y,dir,lab,val,f){
   const L=26,h=18;
   let o='';
   if(dir==='h'){
@@ -1368,7 +1445,7 @@ function schR(x,y,dir,lab,val){
     o+='<path class="w" d="'+d+'"/>';
     o+='<line class="w" x1="'+(x+h)+'" y1="'+y+'" x2="'+(x+L)+'" y2="'+y+'"/>';
     o+='<text class="rl" x="'+x+'" y="'+(y-17)+'" text-anchor="middle">'+lab+'</text>';
-    o+='<text class="rv" x="'+x+'" y="'+(y+24)+'" text-anchor="middle">'+val+'</text>';
+    o+=cmpGroup(f,'<text class="rv" x="'+x+'" y="'+(y+24)+'" text-anchor="middle">'+val+'</text>',x-34,y+12,68,18);
   }else{
     o+='<line class="w" x1="'+x+'" y1="'+(y-L)+'" x2="'+x+'" y2="'+(y-h)+'"/>';
     let d='M'+x+' '+(y-h);
@@ -1377,11 +1454,11 @@ function schR(x,y,dir,lab,val){
     o+='<path class="w" d="'+d+'"/>';
     o+='<line class="w" x1="'+x+'" y1="'+(y+h)+'" x2="'+x+'" y2="'+(y+L)+'"/>';
     o+='<text class="rl" x="'+(x+14)+'" y="'+(y-6)+'">'+lab+'</text>';
-    o+='<text class="rv" x="'+(x+14)+'" y="'+(y+8)+'">'+val+'</text>';
+    o+=cmpGroup(f,'<text class="rv" x="'+(x+14)+'" y="'+(y+8)+'">'+val+'</text>',x+11,y-4,62,18);
   }
   return o;
 }
-function schC(x,y,dir,lab,val){
+function schC(x,y,dir,lab,val,f){
   const L=26,g=4,p=11;
   let o='';
   if(dir==='h'){
@@ -1390,14 +1467,14 @@ function schC(x,y,dir,lab,val){
     o+='<line class="w" x1="'+(x+g)+'" y1="'+(y-p)+'" x2="'+(x+g)+'" y2="'+(y+p)+'"/>';
     o+='<line class="w" x1="'+(x+g)+'" y1="'+y+'" x2="'+(x+L)+'" y2="'+y+'"/>';
     o+='<text class="rl" x="'+x+'" y="'+(y-17)+'" text-anchor="middle">'+lab+'</text>';
-    o+='<text class="rv" x="'+x+'" y="'+(y+24)+'" text-anchor="middle">'+val+'</text>';
+    o+=cmpGroup(f,'<text class="rv" x="'+x+'" y="'+(y+24)+'" text-anchor="middle">'+val+'</text>',x-34,y+12,68,18);
   }else{
     o+='<line class="w" x1="'+x+'" y1="'+(y-L)+'" x2="'+x+'" y2="'+(y-g)+'"/>';
     o+='<line class="w" x1="'+(x-p)+'" y1="'+(y-g)+'" x2="'+(x+p)+'" y2="'+(y-g)+'"/>';
     o+='<line class="w" x1="'+(x-p)+'" y1="'+(y+g)+'" x2="'+(x+p)+'" y2="'+(y+g)+'"/>';
     o+='<line class="w" x1="'+x+'" y1="'+(y+g)+'" x2="'+x+'" y2="'+(y+L)+'"/>';
     o+='<text class="rl" x="'+(x+16)+'" y="'+(y-4)+'">'+lab+'</text>';
-    o+='<text class="rv" x="'+(x+16)+'" y="'+(y+10)+'">'+val+'</text>';
+    o+=cmpGroup(f,'<text class="rv" x="'+(x+16)+'" y="'+(y+10)+'">'+val+'</text>',x+13,y-2,62,18);
   }
   return o;
 }
@@ -1418,6 +1495,124 @@ function wire(pts){
 }
 function dot(x,y){return '<circle class="dot" cx="'+x+'" cy="'+y+'" r="3.2"/>';}
 
+/* ================= edit a printed part value ================= */
+function parseEng(raw){
+  if(raw==null)return NaN;
+  const s=String(raw).trim().replace(/[Ωω]|ohms?|farads?/gi,'').replace(/[µμ]/g,'u').replace(/\s+/g,'');
+  if(!s)return NaN;
+  const m=s.match(/^([0-9]*\.?[0-9]+(?:[eE][+-]?[0-9]+)?)([pnuµmkKMG]?)$/);
+  if(!m)return NaN;
+  const v=parseFloat(m[1]);
+  if(!isFinite(v))return NaN;
+  const mult={p:1e-12,n:1e-9,u:1e-6,m:1e-3,'':1,k:1e3,K:1e3,M:1e6,G:1e9}[m[2]];
+  return mult===undefined?NaN:v*mult;
+}
+function compKind(field){return field.charAt(0)==='C'?'C':'R';}
+function compRange(kind){return kind==='C'?[1e-11,1e-1]:[0.1,1e8];}
+function compRangeText(kind){return kind==='C'?'10 pF to 100 mF':'0.1 Ω to 100 MΩ';}
+function compFmt(kind,v){return kind==='C'?fmtC(v):fmtR(v);}
+function compNeighbours(kind,v){
+  const series=kind==='C'?E6:E24;
+  const rg=compRange(kind);
+  const all=seriesVals(series,rg[0],rg[1]);
+  let idx=0,bd=1e9;
+  for(let i=0;i<all.length;i++){const e=Math.abs(Math.log(all[i]/v));if(e<bd){bd=e;idx=i;}}
+  const out=[];
+  for(let k=-3;k<=3;k++){const j=idx+k;if(j>=0&&j<all.length&&Math.abs(all[j]/v-1)>1e-9)out.push(all[j]);}
+  return out;
+}
+function compStore(field){
+  if(state.topo==='notch'){
+    if(field==='R1'||field==='R2'||field==='R3')return 'R1';
+    if(field==='C1'||field==='C2'||field==='C3')return 'C1';
+  }
+  if(state.topo==='mfbp'&&(field==='C1'||field==='C2'))return 'C1';
+  return field;
+}
+function compCurrent(field){
+  const st=D.stages[0];
+  const v=st[field];
+  return typeof v==='number'?v:null;
+}
+function closeCompPop(){const p=$('compPop');if(p)p.hidden=true;}
+function applyComp(field,raw){
+  const kind=compKind(field);
+  const val=typeof raw==='number'?raw:parseEng(raw);
+  if(!(val>0)||!isFinite(val))return 'Type a value such as 4.7k, 2200, 10n or 0.01u.';
+  const rg=compRange(kind);
+  if(val<rg[0]||val>rg[1])return 'Out of range: '+compRangeText(kind)+'.';
+  const cm=state.comps;
+  if(!cm||!cm.stages||!cm.stages.length)return 'Parts not ready, move a knob once first.';
+  const before=cm.stages.map(s=>Object.assign({},s));
+  const key=compStore(field);
+  cm.stages.forEach(s=>{if(s[key]!==undefined)s[key]=val;});
+  if(state.topo==='mfbp'&&key==='C1')cm.stages.forEach(s=>{s.C2=val;});
+  const built=cm.stages.map(c=>stageFromComps(c));
+  const b=built[0];
+  let bad='';
+  if(!(b.f0>0)||!isFinite(b.f0))bad='That value breaks the frequency calculation.';
+  else if(!(b.q>0)||!isFinite(b.q))bad='That value leaves no damping, so Q would be infinite.';
+  else if(b.q<0.5||b.q>20)bad='That would put Q at '+b.q.toFixed(2)+'. The design stays between 0.5 and 20.';
+  else if(b.f0<10||b.f0>50000)bad='That would put f0 at '+fmtF(b.f0)+'. The design stays between 10 Hz and 50 kHz.';
+  if(bad){state.comps.stages=before;return bad;}
+  update();
+  return '';
+}
+function openCompPop(field,anchor){
+  const pop=$('compPop');
+  if(!pop||!anchor)return;
+  const kind=compKind(field);
+  const cur=compCurrent(field);
+  if(cur===null)return;
+  const chips=compNeighbours(kind,cur).map(v=>'<button type="button" data-v="'+v+'">'+compFmt(kind,v)+'</button>').join('');
+  pop.innerHTML='<h4>'+field+'</h4>'+
+    '<div class="pnow">'+compFmt(kind,cur)+'</div>'+
+    '<div class="pchips">'+chips+'</div>'+
+    '<div class="prow"><input id="compIn" type="text" inputmode="decimal" value="'+compFmt(kind,cur)+'" aria-label="value for '+field+'"><button type="button" class="go" id="compOk">Set</button><button type="button" id="compCancel">Close</button></div>'+
+    '<div class="pmsg" id="compMsg"></div>'+
+    '<div class="pnote">'+(kind==='C'?'E6 steps.':'E24 steps.')+' Free entry takes 4.7k, 2200, 10n, 0.01u.</div>';
+  pop.hidden=false;
+  const host=$('cirScreen').getBoundingClientRect();
+  const r=anchor.getBoundingClientRect();
+  const w=pop.offsetWidth||252,h=pop.offsetHeight||150;
+  /* on a narrow screen the schematic box is shorter than the panel, so the
+     panel becomes a centred card instead of spilling out of the screen */
+  if(window.innerWidth<640){
+    pop.classList.add('fixedPop');
+    pop.style.left='';pop.style.top='';
+  }else{
+    pop.classList.remove('fixedPop');
+    let left=r.right-host.left+14;
+    if(left+w>host.width-6)left=r.left-host.left-w-14;
+    if(left<6)left=Math.max(6,Math.min(r.left-host.left+r.width/2-w/2,host.width-w-6));
+    let top=r.top-host.top+r.height/2-h/2;
+    top=Math.max(6,Math.min(top,host.height-h-6));
+    pop.style.left=Math.round(left)+'px';
+    pop.style.top=Math.round(top)+'px';
+  }
+  const inp=$('compIn');
+  const ok=()=>{
+    const msg=applyComp(field,inp.value);
+    if(msg){const m=$('compMsg');if(m)m.textContent=msg;return;}
+    closeCompPop();
+  };
+  $('compOk').addEventListener('click',ok);
+  $('compCancel').addEventListener('click',closeCompPop);
+  inp.addEventListener('keydown',e=>{
+    if(e.key==='Enter'){e.preventDefault();ok();}
+    else if(e.key==='Escape'){e.preventDefault();closeCompPop();}
+  });
+  pop.querySelectorAll('.pchips button').forEach(b=>{
+    b.addEventListener('click',()=>{
+      const msg=applyComp(field,parseFloat(b.dataset.v));
+      if(msg){const m=$('compMsg');if(m)m.textContent=msg;return;}
+      const again=document.querySelector('#cirSvg .cmp[data-f="'+field+'"]');
+      if(again)openCompPop(field,again);else closeCompPop();
+    });
+  });
+  try{inp.focus();inp.select();}catch(err){}
+}
+
 function drawCircuit(){
   const st=D.stages[0];
   const y0=118,mid=149;
@@ -1428,64 +1623,64 @@ function drawCircuit(){
   s+='<line class="w" x1="18" y1="'+y0+'" x2="40" y2="'+y0+'"/>';
 
   if(state.topo==='sklp'||state.topo==='skhp'){
-    const e1=state.topo==='sklp'?schR(90,y0,'h','R1',fmtR(st.R)):schC(90,y0,'h','C1',fmtC(st.C));
-    const e2=state.topo==='sklp'?schR(215,y0,'h','R2',fmtR(st.R)):schC(215,y0,'h','C2',fmtC(st.C));
+    const e1=state.topo==='sklp'?schR(90,y0,'h','R1',fmtR(st.R1),'R1'):schC(90,y0,'h','C1',fmtC(st.C1),'C1');
+    const e2=state.topo==='sklp'?schR(215,y0,'h','R2',fmtR(st.R2),'R2'):schC(215,y0,'h','C2',fmtC(st.C2),'C2');
     s+=e1+wire([[116,y0],[189,y0]])+e2+wire([[241,y0],[330,y0],[330,y0-16],[350,y0-16]]);
     s+=dot(150,y0)+dot(300,y0);
     s+=wire([[300,y0],[300,152]]);
-    s+=(state.topo==='sklp'?schC(300,178,'v','C2',fmtC(st.C)):schR(300,178,'v','R2',fmtR(st.R)));
+    s+=(state.topo==='sklp'?schC(300,178,'v','C2',fmtC(st.C2),'C2'):schR(300,178,'v','R2',fmtR(st.R2),'R2'));
     s+=schGnd(300,204);
     s+=schOpAmp(350,y0,false);
     s+=wire([[428,y0],[700,y0]]);
     s+='<circle cx="704" cy="'+y0+'" r="4" fill="#3ad6c4"/><text class="outl" x="640" y="'+(y0-9)+'">Vout</text>';
     s+=wire([[150,y0],[150,60],[470,60],[470,y0]]);
-    s+=(state.topo==='sklp'?schC(320,60,'h','C1',fmtC(st.C)):schR(320,60,'h','R1',fmtR(st.R)));
+    s+=(state.topo==='sklp'?schC(320,60,'h','C1',fmtC(st.C1),'C1'):schR(320,60,'h','R1',fmtR(st.R1),'R1'));
     s+=dot(470,y0);
     s+=wire([[350,y0+16],[335,y0+16],[335,196],[470,196]]);
-    s+=schR(470,152,'v','R4',fmtR(st.R4));
+    s+=schR(470,152,'v','R4',fmtR(st.R4),'R4');
     s+=dot(470,196);
-    s+=schR(470,224,'v','R3',fmtR(st.R3));
+    s+=schR(470,224,'v','R3',fmtR(st.R3),'R3');
     s+=schGnd(470,250);
     s+='<text class="tag" x="150" y="168" text-anchor="middle">node A</text><text class="tag" x="272" y="168" text-anchor="end">node B</text>';
   } else if(state.topo==='mfbp'){
-    s+=schC(90,y0,'h','C1',fmtC(st.C));
+    s+=schC(90,y0,'h','C1',fmtC(st.C1),'C1');
     s+=wire([[116,y0],[150,y0]]);s+=dot(150,y0);
     s+=wire([[150,y0],[150,152]]);
-    s+=schR(150,178,'v','R1',fmtR(st.R1));
+    s+=schR(150,178,'v','R1',fmtR(st.R1),'R1');
     s+=schGnd(150,204);
-    s+=schC(225,y0,'h','C2',fmtC(st.C));
+    s+=schC(225,y0,'h','C2',fmtC(st.C2),'C2');
     s+=wire([[150,y0],[199,y0]]);s+=wire([[251,y0],[330,y0],[330,y0-16],[350,y0-16]]);
     s+=dot(300,y0);
     s+=wire([[300,y0],[300,152]]);
-    s+=schR(300,178,'v','R3',fmtR(st.R3));
+    s+=schR(300,178,'v','R3',fmtR(st.R3),'R3');
     s+=schGnd(300,204);
     s+=schOpAmp(350,y0,true);
     s+=wire([[350,y0+16],[338,y0+16],[338,236]]);s+=schGnd(338,236);
     s+=wire([[428,y0],[700,y0]]);
     s+='<circle cx="704" cy="'+y0+'" r="4" fill="#3ad6c4"/><text class="outl" x="640" y="'+(y0-9)+'">Vout</text>';
     s+=wire([[300,y0],[300,56],[470,56],[470,y0]]);
-    s+=schR(360,56,'h','R2',fmtR(st.R2));
+    s+=schR(360,56,'h','R2',fmtR(st.R2),'R2');
     s+=dot(470,y0);
     s+='<text class="tag" x="112" y="252">inverting input</text>';
   } else {
     const yT=84,yB=214;
     s+='<line class="w" x1="18" y1="'+yT+'" x2="18" y2="'+yB+'"/>';
     s+=wire([[18,yT],[64,yT]]);
-    s+=schR(90,yT,'h','R1',fmtR(st.R));
+    s+=schR(90,yT,'h','R1',fmtR(st.R1),'R1');
     s+=wire([[116,yT],[189,yT]]);
-    s+=schR(215,yT,'h','R2',fmtR(st.R));
+    s+=schR(215,yT,'h','R2',fmtR(st.R2),'R2');
     s+=wire([[241,yT],[286,yT]]);
     s+=dot(150,yT);
     s+=wire([[18,yB],[64,yB]]);
-    s+=schC(90,yB,'h','C1',fmtC(st.C));
+    s+=schC(90,yB,'h','C1',fmtC(st.C1),'C1');
     s+=wire([[116,yB],[189,yB]]);
-    s+=schC(215,yB,'h','C2',fmtC(st.C));
+    s+=schC(215,yB,'h','C2',fmtC(st.C2),'C2');
     s+=wire([[241,yB],[286,yB]]);
     s+=dot(150,yB);
     s+=wire([[150,yT],[150,mid-26]]);
-    s+=schR(150,mid-4,'v','R3',fmtR(st.R/2));
+    s+=schR(150,mid-4,'v','R3',fmtR(st.R3));
     s+=wire([[150,yB],[150,mid+26]]);
-    s+=schC(150,mid+6,'v','C3',fmtC(st.C*2));
+    s+=schC(150,mid+6,'v','C3',fmtC(st.C3));
     s+=dot(150,mid);
     s+=wire([[150,mid],[100,mid],[100,y0],[40,y0]]);
     s+=wire([[286,yT],[286,yB]]);
@@ -1496,10 +1691,10 @@ function drawCircuit(){
     s+='<circle cx="704" cy="'+mid+'" r="4" fill="#3ad6c4"/><text class="outl" x="640" y="'+(mid-9)+'">Vout</text>';
     s+=wire([[350,mid+16],[336,mid+16],[336,268],[620,268],[620,mid]]);
     s+=wire([[428,mid],[500,mid],[500,44],[40,44],[40,y0-26]]);
-    s+=schR(40,y0-6,'v','R5',fmtR(st.R5||0));
+    s+=schR(40,y0-6,'v','R5',fmtR(st.R5||0),'R5');
     s+=dot(40,y0);
     s+=wire([[40,y0+26],[40,y0+34]]);
-    s+=schR(40,y0+60,'v','R6',fmtR(st.R6));
+    s+=schR(40,y0+60,'v','R6',fmtR(st.R6),'R6');
     s+=schGnd(40,y0+86);
     s+='<text class="tag" x="252" y="270">twin-T mid node</text>';
   }
@@ -1544,20 +1739,22 @@ function updateTable(){
   D.stages.forEach((st,i)=>{
     const lab=D.stages.length>1?'Stage '+(i+1):'Filter';
     if(st.type==='lp'||st.type==='hp'){
-      push(lab,'C1 = C2',1/(TAU*state.fc*st.R),st.C,fmtC,'sets f0 with R');
-      push(lab,'R1 = R2',1/(TAU*state.fc*st.C),st.R,fmtR,'sets f0 with C');
+      push(lab,'C1',1/(TAU*st.f0*st.R1),st.C1,fmtC,'sets f0 with R1');
+      push(lab,'C2',1/(TAU*st.f0*st.R2),st.C2,fmtC,'sets f0 with R2');
+      push(lab,'R1',1/(TAU*st.f0*st.C1),st.R1,fmtR,'sets f0 with C1');
+      push(lab,'R2',1/(TAU*st.f0*st.C2),st.R2,fmtR,'sets f0 with C2');
       push(lab,'R3',st.R3,st.R3,fmtR,'gain divider, reference value');
       push(lab,'R4',st.R3*(st.ideal.k-1),st.R4,fmtR,'sets K = 3 − 1/Q');
     }else if(st.type==='bp'){
-      push(lab,'C1 = C2',(1/(TAU*state.fc))*Math.sqrt((st.R1+st.R3)/(st.R1*st.R2*st.R3)),st.C,fmtC,'sets f0 with R');
+      push(lab,'C1 = C2',(1/(TAU*st.f0))*Math.sqrt((st.R1+st.R3)/(st.R1*st.R2*st.R3)),st.C1,fmtC,'sets f0 with R');
       push(lab,'R1',st.ideal.R1,st.R1,fmtR,'sets H0 and Q');
       push(lab,'R2',st.ideal.R2,st.R2,fmtR,'feedback, sets f0 and Q');
       push(lab,'R3',st.ideal.R3,st.R3,fmtR,'sets Q, needs 2Q² > H0');
     }else{
-      push(lab,'C1 = C2',1/(TAU*state.fc*st.R),st.C,fmtC,'twin-T branch');
-      push(lab,'C3',2/(TAU*state.fc*st.R),st.C*2,fmtC,'double capacitor');
-      push(lab,'R1 = R2',1/(TAU*state.fc*st.C),st.R,fmtR,'twin-T branch');
-      push(lab,'R3',1/(TAU*state.fc*st.C)/2,st.R/2,fmtR,'half resistor');
+      push(lab,'C1 = C2',1/(TAU*st.f0*st.R1),st.C1,fmtC,'twin-T branch');
+      push(lab,'C3',2/(TAU*st.f0*st.R1),st.C3,fmtC,'double capacitor');
+      push(lab,'R1 = R2',1/(TAU*st.f0*st.C1),st.R1,fmtR,'twin-T branch');
+      push(lab,'R3',1/(TAU*st.f0*st.C1)/2,st.R3,fmtR,'half resistor');
       push(lab,'R5',st.ideal.R5,st.R5,fmtR,'bootstrap divider, sets Q');
       push(lab,'R6',st.R6,st.R6,fmtR,'bootstrap divider');
     }
@@ -1833,13 +2030,14 @@ function bindUI(){
   seg('segWave',v=>{state.wave=v;requestUpdate();});
   seg('segTopo',v=>{
     state.topo=v;
+    state.comps=null;
     if(v==='mfbp'&&state.q<1)state.q=2;
     if(v==='notch'||v==='mfbp'){state.order=2;setSeg('segOrder','2');}
     const orderBox=$('segOrder').querySelectorAll('button');
     orderBox.forEach(b=>{b.disabled=(v==='mfbp'||v==='notch');});
     requestUpdate();
   });
-  seg('segOrder',v=>{state.order=+v;requestUpdate();});
+  seg('segOrder',v=>{state.order=+v;state.comps=null;requestUpdate();});
   seg('segOp',v=>{state.opamp=v;requestUpdate();});
   seg('segReal',v=>{state.real=(v==='real');requestUpdate();});
   seg('segAxis',v=>{state.axisLog=(v==='log');requestUpdate();});
@@ -1850,7 +2048,7 @@ function bindUI(){
     if(v==='bp'){state.topo='mfbp';state.order=2;state.fc=1000;state.q=10;state.gainDb=6;state.wave='square';state.freq=1000;state.amp=1;}
     if(v==='sub'){state.topo='skhp';state.order=2;state.fc=80;state.q=0.707;state.gainDb=0;state.wave='triangle';state.freq=200;state.amp=1;}
     setSeg('segTopo',state.topo);setSeg('segOrder',state.order);setSeg('segWave',state.wave);
-    state.autoT=true;state.autoV=true;
+    state.autoT=true;state.autoV=true;state.comps=null;
     requestUpdate();
   });
   $('btnAuto').addEventListener('click',()=>{state.autoT=true;state.autoV=true;requestUpdate();});
@@ -1870,6 +2068,26 @@ function bindUI(){
   });
   let rt=null;
   window.addEventListener('resize',()=>{clearTimeout(rt);rt=setTimeout(()=>{drawScope();drawBode();drawSpec();drawCompare();},120);});
+  /* tap a printed value to set that part exactly */
+  const cirEl=$('cirSvg');
+  cirEl.addEventListener('click',e=>{
+    const g=e.target&&e.target.closest?e.target.closest('.cmp'):null;
+    if(!g)return;
+    e.preventDefault();
+    openCompPop(g.dataset.f,g);
+  });
+  cirEl.addEventListener('keydown',e=>{
+    const g=e.target&&e.target.closest?e.target.closest('.cmp'):null;
+    if(!g)return;
+    if(e.key==='Enter'||e.key===' '){e.preventDefault();openCompPop(g.dataset.f,g);}
+  });
+  document.addEventListener('pointerdown',e=>{
+    const pop=$('compPop');
+    if(!pop||pop.hidden)return;
+    const t=e.target;
+    if(t&&t.closest&&(t.closest('#compPop')||t.closest('.cmp')))return;
+    closeCompPop();
+  });
 }
 function fallbackCopy(t,cb){
   const ta=document.createElement('textarea');ta.value=t;ta.style.position='fixed';ta.style.opacity='0';
@@ -1885,11 +2103,16 @@ function designText(){
   D.stages.forEach((st,i)=>{
     t+='\nStage '+(i+1)+'\n';
     if(st.type==='lp'||st.type==='hp'){
-      t+='  C1 = C2 = '+fmtC(st.C)+'\n  R1 = R2 = '+fmtR(st.R)+'\n  R3 = '+fmtR(st.R3)+'\n  R4 = '+fmtR(st.R4)+'\n';
+      const eqC=Math.abs(st.C1-st.C2)/st.C1<1e-9,eqR=Math.abs(st.R1-st.R2)/st.R1<1e-9;
+      t+='  C1 = '+fmtC(st.C1)+(eqC?'  (= C2)':'')+'\n';
+      if(!eqC)t+='  C2 = '+fmtC(st.C2)+'\n';
+      t+='  R1 = '+fmtR(st.R1)+(eqR?'  (= R2)':'')+'\n';
+      if(!eqR)t+='  R2 = '+fmtR(st.R2)+'\n';
+      t+='  R3 = '+fmtR(st.R3)+'\n  R4 = '+fmtR(st.R4)+'\n';
     }else if(st.type==='bp'){
-      t+='  C1 = C2 = '+fmtC(st.C)+'\n  R1 = '+fmtR(st.R1)+'\n  R2 = '+fmtR(st.R2)+'\n  R3 = '+fmtR(st.R3)+'\n';
+      t+='  C1 = C2 = '+fmtC(st.C1)+'\n  R1 = '+fmtR(st.R1)+'\n  R2 = '+fmtR(st.R2)+'\n  R3 = '+fmtR(st.R3)+'\n';
     }else{
-      t+='  C1 = C2 = '+fmtC(st.C)+', C3 = '+fmtC(st.C*2)+'\n  R1 = R2 = '+fmtR(st.R)+', R3 = '+fmtR(st.R/2)+'\n  R5 = '+fmtR(st.R5)+', R6 = '+fmtR(st.R6)+'\n';
+      t+='  C1 = C2 = '+fmtC(st.C1)+', C3 = '+fmtC(st.C3)+'\n  R1 = R2 = '+fmtR(st.R1)+', R3 = '+fmtR(st.R3)+'\n  R5 = '+fmtR(st.R5)+', R6 = '+fmtR(st.R6)+'\n';
     }
   });
   t+='\nOutput amplifier: Rg = '+fmtR(D.Rg)+', Rf = '+fmtR(D.Rf)+', Av = '+D.av.toFixed(2)+'\n';
