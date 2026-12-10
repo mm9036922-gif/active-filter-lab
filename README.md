@@ -15,16 +15,6 @@ An interactive single-page workbench for active op-amp filters, built for the El
 - **Harmonic spectrum:** the generator's exact Fourier lines before and after the filter - no FFT, no leakage, no windowing.
 - **Theory section:** every derivation the page runs on, so each number can be checked by hand.
 
-## Screenshots
-
-![The workbench: signal source, active filter and live readout, all driven by rotary knobs](docs/01-workbench.png)
-
-![Schematic redrawn with the designed component values](docs/02-schematic.png)
-
-![Bode plot with the tolerance cloud and the generator frequency marked](docs/03-bode.png)
-
-![Design sheet: ideal values, chosen E24/E6 parts and the error each one costs](docs/04-design-sheet.png)
-
 ## How to use
 
 Open `index.html` in any modern browser, or visit the live demo link above. Pick a topology, turn the cutoff, Q and gain knobs, and watch the schematic, the Bode plot, the scope and the design sheet follow. The presets at the top of the bench are a quick way to see a voice-band low-pass, a 50 Hz notch, a narrow band-pass and a subsonic high-pass.
