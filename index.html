@@ -131,7 +131,7 @@ code{font-family:var(--mono);font-size:.85em;background:#0b0f14;border:1px solid
 @media(max-width:560px){.stats{grid-template-columns:repeat(2,minmax(0,1fr))}}
 .stat{background:#0b0f14;border:1px solid var(--line);border-radius:10px;padding:8px 10px}
 .stat span{display:block;font-size:.62rem;letter-spacing:.07em;text-transform:uppercase;color:var(--dim);font-weight:700;margin-bottom:2px}
-.stat strong{font:700 .92rem var(--mono);color:var(--txt);font-weight:700}
+.stat strong{display:block;font:700 .92rem var(--mono);color:var(--txt);font-weight:700;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .stat.good strong{color:var(--green)} .stat.bad strong{color:var(--red)} .stat.mid strong{color:var(--amber)}
 
 /* ---------- canvases ---------- */
@@ -149,14 +149,19 @@ canvas{width:100%;display:block;border-radius:8px;background:#060a0d}
 .pop h4{margin:0 0 3px;font:700 .82rem system-ui;color:#e9eef6}
 .pop .pnow{font:700 .8rem var(--mono);color:#3ad6c4;margin-bottom:8px}
 .pop .pchips{display:flex;flex-wrap:wrap;gap:5px;margin-bottom:8px}
-.pop .pchips button{background:#131a23;border:1px solid #2b3644;border-radius:7px;color:#cfd8e6;font:600 .72rem var(--mono);padding:4px 6px;cursor:pointer}
+.pop .pchips button{background:#131a23;border:1px solid #2b3644;border-radius:7px;color:#cfd8e6;font:600 .72rem var(--mono);padding:4px 6px;cursor:pointer;min-height:26px;touch-action:manipulation}
+@media(hover:none),(pointer:coarse){.pop .pchips button{min-height:34px;padding:6px 8px;font-size:.76rem}.pop .prow button,.pop .prow2 button{min-height:34px}.pop input{min-height:34px}}
 .pop .pchips button:hover{border-color:#3ad6c4;color:#fff}
 .pop .prow{display:flex;gap:6px;align-items:center}
-.pop input{flex:1 1 auto;min-width:0;background:#070b0f;border:1px solid #2b3644;border-radius:7px;color:#fff;font:600 .76rem var(--mono);padding:6px 7px}
-.pop .prow button{background:#1b2430;border:1px solid #2b3644;border-radius:7px;color:#cfd8e6;font:700 .74rem system-ui;padding:6px 9px;cursor:pointer}
-.pop .prow button.go{background:#1f7a4d;border-color:#2ea36a;color:#eafff3}
+.pop input{flex:1 1 70px;min-width:0;background:#070b0f;border:1px solid #2b3644;border-radius:7px;color:#fff;font:600 .76rem var(--mono);padding:6px 7px}
+.pop select{flex:0 0 auto;background:#131a23;border:1px solid #2b3644;border-radius:7px;color:#e9eef6;font:600 .74rem var(--mono);padding:6px 4px;cursor:pointer}
+.pop .prow2{display:flex;gap:6px;align-items:center;margin-top:6px}
+.pop .prow2 button{flex:1 1 auto}
+.pop .prow button,.pop .prow2 button{background:#1b2430;border:1px solid #2b3644;border-radius:7px;color:#cfd8e6;font:700 .74rem system-ui;padding:6px 9px;cursor:pointer}
+.pop .prow button.go,.pop .prow2 button.go{background:#1f7a4d;border-color:#2ea36a;color:#eafff3}
 .pop .pmsg{margin-top:6px;font-size:.72rem;color:#ffb4a8;min-height:1.05em}
 .pop .pnote{margin-top:5px;font-size:.7rem;color:#8b95a6}
+.cust{display:inline-block;margin-left:4px;padding:0 4px;border:1px solid #6b5520;border-radius:4px;font:700 .58rem/1.35 system-ui;color:#f2b134;letter-spacing:.02em;vertical-align:1px;white-space:nowrap}
 .pop.fixedPop{position:fixed;left:50%!important;top:50%!important;transform:translate(-50%,-50%);width:min(92vw,320px);max-width:none;z-index:80}
 .toolbar{display:flex;gap:6px;flex-wrap:wrap;align-items:center;margin-bottom:10px}
 .legend{display:flex;gap:14px;flex-wrap:wrap;font-size:.76rem;color:var(--mut);margin-top:8px}
@@ -352,7 +357,7 @@ footer{text-align:center;color:var(--dim);padding:26px 16px 90px;font-size:.82re
 <!-- ============ 2. CIRCUIT ============ -->
 <section class="panel" id="circuit">
   <div class="ph"><span class="no">02</span><h2>Circuit on the bench</h2><span class="tag" id="cirTag">Sallen-Key low-pass</span></div>
-  <p class="hint">The schematic redraws itself for the chosen topology and prints the component values that the knobs just designed. Standard E24 resistors and E6 capacitors are used, so the frequency you get is the frequency the parts really give. The knobs stay the main control; tapping a printed value lets you set that one part exactly and the plots and knobs follow it.</p>
+  <p class="hint">The schematic redraws itself for the chosen topology and prints the component values that the knobs just designed. Standard E24 resistors and E6 capacitors are used, so the frequency you get is the frequency the parts really give. The knobs stay the main control; tapping a printed value lets you set that one part to any number you type, and the plots and knobs follow it.</p>
   <div class="screen cirScreen" id="cirScreen" style="padding:10px;background:#070b0f">
     <div id="cirSvg"></div>
     <div class="pop" id="compPop" hidden></div>
@@ -442,7 +447,7 @@ footer{text-align:center;color:var(--dim);padding:26px 16px 90px;font-size:.82re
     <button class="btn amber" id="btnCopy">Copy design values</button>
     <button class="btn ghost" id="btnPrint">Print / save as PDF</button>
   </div>
-  <p class="note" style="margin-top:8px">Capacitors come from the E6 series (1.0, 1.5, 2.2, 3.3, 4.7, 6.8) and resistors from E24, the series used for 1 % metal film parts. A 1 % resistor and a 5 % film capacitor are assumed when the tolerance cloud is switched on.</p>
+  <p class="note" style="margin-top:8px">Capacitors come from the E6 series (1.0, 1.5, 2.2, 3.3, 4.7, 6.8) and resistors from E24, the series used for 1 % metal film parts. A 1 % resistor and a 5 % film capacitor are assumed when the tolerance cloud is switched on. A value you set by hand on the schematic is marked <span class="cust">custom</span> and used exactly as typed, standard series or not.</p>
 </section>
 
 <!-- ============ 7. PASSIVE VS ACTIVE ============ -->
@@ -955,8 +960,8 @@ function design(){
     d.stages=cm.stages.map(c=>stageFromComps(c));
     if(!(d.stages[0].f0>0)||!isFinite(d.stages[0].f0)){state.comps=null;return design();}
     /* the knobs follow the parts that are actually in the circuit */
-    state.fc=clamp(d.stages[0].f0,10,50000);
-    if(state.order===2&&isFinite(d.stages[0].q))state.q=clamp(d.stages[0].q,0.5,20);
+    state.fc=clamp(d.stages[0].f0,0.1,1e7);
+    if(state.order===2&&isFinite(d.stages[0].q))state.q=clamp(d.stages[0].q,1e-4,1e4);
   }else if(state.topo==='sklp'||state.topo==='skhp'){
     const type=state.topo==='sklp'?'lp':'hp';
     const qs=state.order===4?[0.5412,1.3066]:[q];
@@ -1508,9 +1513,32 @@ function parseEng(raw){
   return mult===undefined?NaN:v*mult;
 }
 function compKind(field){return field.charAt(0)==='C'?'C':'R';}
-function compRange(kind){return kind==='C'?[1e-11,1e-1]:[0.1,1e8];}
-function compRangeText(kind){return kind==='C'?'10 pF to 100 mF':'0.1 Ω to 100 MΩ';}
+function compRange(kind){return kind==='C'?[1e-15,1e2]:[1e-6,1e12];}
+function isStdPart(kind,v){
+  if(!(v>0)||!isFinite(v))return true;
+  const ser=kind==='C'?E6:E24;
+  const dec=Math.pow(10,Math.floor(Math.log10(v)));
+  for(let k=0;k<2;k++){
+    const base=dec*Math.pow(10,k-1);
+    for(let i=0;i<ser.length;i++){if(Math.abs(ser[i]*base/v-1)<2e-4)return true;}
+  }
+  return false;
+}
 function compFmt(kind,v){return kind==='C'?fmtC(v):fmtR(v);}
+function trim4(v){return String(Number(v.toPrecision(4)));}
+/* the unit a value is shown in, so the box opens on the unit he is looking at */
+function compUnit(kind,v){
+  if(kind==='C'){
+    if(v>=1)return {num:trim4(v),unit:'F'};
+    if(v>=1e-3)return {num:trim4(v*1e3),unit:'mF'};
+    if(v>=1e-6)return {num:trim4(v*1e6),unit:'µF'};
+    if(v>=1e-9)return {num:trim4(v*1e9),unit:'nF'};
+    return {num:trim4(v*1e12),unit:'pF'};
+  }
+  if(v>=1e6)return {num:trim4(v/1e6),unit:'MΩ'};
+  if(v>=1e3)return {num:trim4(v/1e3),unit:'kΩ'};
+  return {num:trim4(v),unit:'Ω'};
+}
 function compNeighbours(kind,v){
   const series=kind==='C'?E6:E24;
   const rg=compRange(kind);
@@ -1538,9 +1566,9 @@ function closeCompPop(){const p=$('compPop');if(p)p.hidden=true;}
 function applyComp(field,raw){
   const kind=compKind(field);
   const val=typeof raw==='number'?raw:parseEng(raw);
-  if(!(val>0)||!isFinite(val))return 'Type a value such as 4.7k, 2200, 10n or 0.01u.';
+  if(!isFinite(val)||!(val>0))return 'Type a number above zero, for example 3.2n, 4.7k or 2200.';
   const rg=compRange(kind);
-  if(val<rg[0]||val>rg[1])return 'Out of range: '+compRangeText(kind)+'.';
+  if(val<rg[0]||val>rg[1])return 'That is too far outside what this page can plot.';
   const cm=state.comps;
   if(!cm||!cm.stages||!cm.stages.length)return 'Parts not ready, move a knob once first.';
   const before=cm.stages.map(s=>Object.assign({},s));
@@ -1549,15 +1577,14 @@ function applyComp(field,raw){
   if(state.topo==='mfbp'&&key==='C1')cm.stages.forEach(s=>{s.C2=val;});
   const built=cm.stages.map(c=>stageFromComps(c));
   const b=built[0];
-  let bad='';
-  if(!(b.f0>0)||!isFinite(b.f0))bad='That value breaks the frequency calculation.';
-  else if(!(b.q>0)||!isFinite(b.q))bad='That value leaves no damping, so Q would be infinite.';
-  else if(b.q<0.5||b.q>20)bad='That would put Q at '+b.q.toFixed(2)+'. The design stays between 0.5 and 20.';
-  else if(b.f0<10||b.f0>50000)bad='That would put f0 at '+fmtF(b.f0)+'. The design stays between 10 Hz and 50 kHz.';
-  if(bad){state.comps.stages=before;return bad;}
+  if(!(b.f0>0)||!isFinite(b.f0)){
+    state.comps.stages=before;
+    return 'Those parts do not give a usable frequency.';
+  }
   update();
   return '';
 }
+let COMPTAP=0;
 function openCompPop(field,anchor){
   const pop=$('compPop');
   if(!pop||!anchor)return;
@@ -1565,12 +1592,18 @@ function openCompPop(field,anchor){
   const cur=compCurrent(field);
   if(cur===null)return;
   const chips=compNeighbours(kind,cur).map(v=>'<button type="button" data-v="'+v+'">'+compFmt(kind,v)+'</button>').join('');
+  const pu=compUnit(kind,cur);
+  const units=kind==='C'
+    ?[['pF',1e-12],['nF',1e-9],['µF',1e-6],['mF',1e-3],['F',1]]
+    :[['Ω',1],['kΩ',1e3],['MΩ',1e6]];
+  const opts=units.map(u=>'<option value="'+u[1]+'"'+(u[0]===pu.unit?' selected':'')+'>'+u[0]+'</option>').join('');
   pop.innerHTML='<h4>'+field+'</h4>'+
     '<div class="pnow">'+compFmt(kind,cur)+'</div>'+
     '<div class="pchips">'+chips+'</div>'+
-    '<div class="prow"><input id="compIn" type="text" inputmode="decimal" value="'+compFmt(kind,cur)+'" aria-label="value for '+field+'"><button type="button" class="go" id="compOk">Set</button><button type="button" id="compCancel">Close</button></div>'+
+    '<div class="prow"><input id="compIn" type="text" inputmode="decimal" value="'+pu.num+'" aria-label="number for '+field+'"><select id="compUnit" aria-label="unit for '+field+'">'+opts+'</select></div>'+
+    '<div class="prow2"><button type="button" class="go" id="compOk">Set</button><button type="button" id="compCancel">Close</button></div>'+
     '<div class="pmsg" id="compMsg"></div>'+
-    '<div class="pnote">'+(kind==='C'?'E6 steps.':'E24 steps.')+' Free entry takes 4.7k, 2200, 10n, 0.01u.</div>';
+    '<div class="pnote">'+(kind==='C'?'Type any number and pick pF, nF, µF, mF or F.':'Type any number and pick Ω, kΩ or MΩ.')+' It is used exactly as typed. The chips are the standard steps.</div>';
   pop.hidden=false;
   const host=$('cirScreen').getBoundingClientRect();
   const r=anchor.getBoundingClientRect();
@@ -1591,26 +1624,51 @@ function openCompPop(field,anchor){
     pop.style.top=Math.round(top)+'px';
   }
   const inp=$('compIn');
+  /* One tap, one action: pointerup covers touch (where a delayed or swallowed
+     click would drop the tap), click covers mouse and keyboard, and the short
+     throttle stops both firing for the same gesture. */
+  const tap=fn=>{
+    const now=Date.now();
+    if(now-COMPTAP<350)return;
+    COMPTAP=now;
+    fn();
+  };
+  const bindTap=(el,fn)=>{
+    el.addEventListener('pointerup',e=>{e.preventDefault();tap(fn);});
+    el.addEventListener('click',e=>{e.preventDefault();tap(fn);});
+    el.addEventListener('keydown',e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();tap(fn);}});
+  };
   const ok=()=>{
-    const msg=applyComp(field,inp.value);
+    const raw=String(inp.value).trim();
+    const n=Number(raw);
+    if(raw===''||!isFinite(n)||!(n>0)){
+      const m=$('compMsg');if(m)m.textContent='Type a number above zero, for example 3.2.';
+      return;
+    }
+    const mult=Number($('compUnit').value)||1;
+    const msg=applyComp(field,n*mult);
     if(msg){const m=$('compMsg');if(m)m.textContent=msg;return;}
     closeCompPop();
   };
-  $('compOk').addEventListener('click',ok);
-  $('compCancel').addEventListener('click',closeCompPop);
+  bindTap($('compOk'),ok);
+  bindTap($('compCancel'),closeCompPop);
   inp.addEventListener('keydown',e=>{
     if(e.key==='Enter'){e.preventDefault();ok();}
     else if(e.key==='Escape'){e.preventDefault();closeCompPop();}
   });
   pop.querySelectorAll('.pchips button').forEach(b=>{
-    b.addEventListener('click',()=>{
+    bindTap(b,()=>{
       const msg=applyComp(field,parseFloat(b.dataset.v));
       if(msg){const m=$('compMsg');if(m)m.textContent=msg;return;}
       const again=document.querySelector('#cirSvg .cmp[data-f="'+field+'"]');
       if(again)openCompPop(field,again);else closeCompPop();
     });
   });
-  try{inp.focus();inp.select();}catch(err){}
+  /* on a touch screen do not raise the keyboard: it covers the panel and eats
+     the next tap */
+  if(window.matchMedia&&window.matchMedia('(pointer:fine)').matches){
+    try{inp.focus();inp.select();}catch(err){}
+  }
 }
 
 function drawCircuit(){
@@ -1734,7 +1792,8 @@ function updateTable(){
   const push=(stage,part,ideal,chosen,fmt,role)=>{
     const ok=(ideal>0&&chosen>0);
     const err=ok?(chosen/ideal-1)*100:null;
-    rows.push('<tr><td>'+stage+'</td><td>'+part+'</td><td class="n">'+(isFinite(ideal)?fmt(ideal):'—')+'</td><td class="n">'+(isFinite(chosen)?fmt(chosen):'—')+'</td><td class="n">'+(ok?((err>=0?'+':'')+err.toFixed(2)+' %'):'—')+'</td><td style="font-family:system-ui;color:#8b95a6">'+role+'</td></tr>');
+    const cust=isStdPart(part.charAt(0)==='C'?'C':'R',chosen)?'':' <span class="cust">custom</span>';
+    rows.push('<tr><td>'+stage+'</td><td>'+part+'</td><td class="n">'+(isFinite(ideal)?fmt(ideal):'—')+'</td><td class="n">'+(isFinite(chosen)?fmt(chosen):'—')+cust+'</td><td class="n">'+(ok?((err>=0?'+':'')+err.toFixed(2)+' %'):'—')+'</td><td style="font-family:system-ui;color:#8b95a6">'+role+'</td></tr>');
   };
   D.stages.forEach((st,i)=>{
     const lab=D.stages.length>1?'Stage '+(i+1):'Filter';
