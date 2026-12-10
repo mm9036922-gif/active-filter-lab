@@ -150,12 +150,15 @@ canvas{width:100%;display:block;border-radius:8px;background:#060a0d}
 .pop .pnow{font:700 .8rem var(--mono);color:#3ad6c4;margin-bottom:8px}
 .pop .pchips{display:flex;flex-wrap:wrap;gap:5px;margin-bottom:8px}
 .pop .pchips button{background:#131a23;border:1px solid #2b3644;border-radius:7px;color:#cfd8e6;font:600 .72rem var(--mono);padding:4px 6px;cursor:pointer;min-height:26px;touch-action:manipulation}
-@media(hover:none),(pointer:coarse){.pop .pchips button{min-height:34px;padding:6px 8px;font-size:.76rem}.pop .prow button{min-height:34px}.pop input{min-height:34px}}
+@media(hover:none),(pointer:coarse){.pop .pchips button{min-height:34px;padding:6px 8px;font-size:.76rem}.pop .prow button,.pop .prow2 button{min-height:34px}.pop input{min-height:34px}}
 .pop .pchips button:hover{border-color:#3ad6c4;color:#fff}
 .pop .prow{display:flex;gap:6px;align-items:center}
-.pop input{flex:1 1 auto;min-width:0;background:#070b0f;border:1px solid #2b3644;border-radius:7px;color:#fff;font:600 .76rem var(--mono);padding:6px 7px}
-.pop .prow button{background:#1b2430;border:1px solid #2b3644;border-radius:7px;color:#cfd8e6;font:700 .74rem system-ui;padding:6px 9px;cursor:pointer}
-.pop .prow button.go{background:#1f7a4d;border-color:#2ea36a;color:#eafff3}
+.pop input{flex:1 1 70px;min-width:0;background:#070b0f;border:1px solid #2b3644;border-radius:7px;color:#fff;font:600 .76rem var(--mono);padding:6px 7px}
+.pop select{flex:0 0 auto;background:#131a23;border:1px solid #2b3644;border-radius:7px;color:#e9eef6;font:600 .74rem var(--mono);padding:6px 4px;cursor:pointer}
+.pop .prow2{display:flex;gap:6px;align-items:center;margin-top:6px}
+.pop .prow2 button{flex:1 1 auto}
+.pop .prow button,.pop .prow2 button{background:#1b2430;border:1px solid #2b3644;border-radius:7px;color:#cfd8e6;font:700 .74rem system-ui;padding:6px 9px;cursor:pointer}
+.pop .prow button.go,.pop .prow2 button.go{background:#1f7a4d;border-color:#2ea36a;color:#eafff3}
 .pop .pmsg{margin-top:6px;font-size:.72rem;color:#ffb4a8;min-height:1.05em}
 .pop .pnote{margin-top:5px;font-size:.7rem;color:#8b95a6}
 .cust{display:inline-block;margin-left:4px;padding:0 4px;border:1px solid #6b5520;border-radius:4px;font:700 .58rem/1.35 system-ui;color:#f2b134;letter-spacing:.02em;vertical-align:1px;white-space:nowrap}
@@ -1522,6 +1525,20 @@ function isStdPart(kind,v){
   return false;
 }
 function compFmt(kind,v){return kind==='C'?fmtC(v):fmtR(v);}
+function trim4(v){return String(Number(v.toPrecision(4)));}
+/* the unit a value is shown in, so the box opens on the unit he is looking at */
+function compUnit(kind,v){
+  if(kind==='C'){
+    if(v>=1)return {num:trim4(v),unit:'F'};
+    if(v>=1e-3)return {num:trim4(v*1e3),unit:'mF'};
+    if(v>=1e-6)return {num:trim4(v*1e6),unit:'µF'};
+    if(v>=1e-9)return {num:trim4(v*1e9),unit:'nF'};
+    return {num:trim4(v*1e12),unit:'pF'};
+  }
+  if(v>=1e6)return {num:trim4(v/1e6),unit:'MΩ'};
+  if(v>=1e3)return {num:trim4(v/1e3),unit:'kΩ'};
+  return {num:trim4(v),unit:'Ω'};
+}
 function compNeighbours(kind,v){
   const series=kind==='C'?E6:E24;
   const rg=compRange(kind);
@@ -1575,12 +1592,18 @@ function openCompPop(field,anchor){
   const cur=compCurrent(field);
   if(cur===null)return;
   const chips=compNeighbours(kind,cur).map(v=>'<button type="button" data-v="'+v+'">'+compFmt(kind,v)+'</button>').join('');
+  const pu=compUnit(kind,cur);
+  const units=kind==='C'
+    ?[['pF',1e-12],['nF',1e-9],['µF',1e-6],['mF',1e-3],['F',1]]
+    :[['Ω',1],['kΩ',1e3],['MΩ',1e6]];
+  const opts=units.map(u=>'<option value="'+u[1]+'"'+(u[0]===pu.unit?' selected':'')+'>'+u[0]+'</option>').join('');
   pop.innerHTML='<h4>'+field+'</h4>'+
     '<div class="pnow">'+compFmt(kind,cur)+'</div>'+
     '<div class="pchips">'+chips+'</div>'+
-    '<div class="prow"><input id="compIn" type="text" inputmode="decimal" value="'+compFmt(kind,cur)+'" aria-label="value for '+field+'"><button type="button" class="go" id="compOk">Set</button><button type="button" id="compCancel">Close</button></div>'+
+    '<div class="prow"><input id="compIn" type="text" inputmode="decimal" value="'+pu.num+'" aria-label="number for '+field+'"><select id="compUnit" aria-label="unit for '+field+'">'+opts+'</select></div>'+
+    '<div class="prow2"><button type="button" class="go" id="compOk">Set</button><button type="button" id="compCancel">Close</button></div>'+
     '<div class="pmsg" id="compMsg"></div>'+
-    '<div class="pnote">'+(kind==='C'?'E6 steps below are suggestions.':'E24 steps below are suggestions.')+' Type any value: 3.2n, 4.7k, 2200. It is used exactly as typed.</div>';
+    '<div class="pnote">'+(kind==='C'?'Type any number and pick pF, nF, µF, mF or F.':'Type any number and pick Ω, kΩ or MΩ.')+' It is used exactly as typed. The chips are the standard steps.</div>';
   pop.hidden=false;
   const host=$('cirScreen').getBoundingClientRect();
   const r=anchor.getBoundingClientRect();
@@ -1616,7 +1639,14 @@ function openCompPop(field,anchor){
     el.addEventListener('keydown',e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();tap(fn);}});
   };
   const ok=()=>{
-    const msg=applyComp(field,inp.value);
+    const raw=String(inp.value).trim();
+    const n=Number(raw);
+    if(raw===''||!isFinite(n)||!(n>0)){
+      const m=$('compMsg');if(m)m.textContent='Type a number above zero, for example 3.2.';
+      return;
+    }
+    const mult=Number($('compUnit').value)||1;
+    const msg=applyComp(field,n*mult);
     if(msg){const m=$('compMsg');if(m)m.textContent=msg;return;}
     closeCompPop();
   };
