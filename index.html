@@ -2253,7 +2253,7 @@ function engNumbers(){
   if(st.type==='notch'){
     let deep=1;
     for(let k=-40;k<=40;k++){const f=f0*Math.pow(1.03,k);const m=mag(f);if(m<deep)deep=m;}
-    firstCell='Notch depth';firstVal=(-20*Math.log10(Math.max(deep,1e-9))).toFixed(1)+' dB';
+    firstCell='Notch depth';firstVal=(deep<=1e-3)?'> 60 dB':(-20*Math.log10(deep)).toFixed(1)+' dB';
   }
   const L=(HARM&&HARM.list)?HARM.list:[];
   let a1=0,s2=0,a1o=0,s2o=0;
