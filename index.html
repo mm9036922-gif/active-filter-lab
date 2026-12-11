@@ -331,6 +331,7 @@ footer{text-align:center;color:var(--dim);padding:26px 16px 90px;font-size:.82re
       <div style="display:flex;gap:6px;margin-top:6px;align-items:center">
         <span class="lbl" style="margin:0">Order</span>
         <div class="seg" id="segOrder" style="flex:1">
+          <button data-v="1" disabled>1st</button>
           <button data-v="2" class="on">2nd</button>
           <button data-v="4">4th (cascade)</button>
         </div>
@@ -1855,7 +1856,7 @@ function drawCircuit(){
     s+=wire([[116,y0],[330,y0],[330,y0-16],[350,y0-16]]);
     s+=dot(150,y0);
     s+=wire([[150,y0],[150,152]]);
-    s+=(isLP?schC(150,178,'v','C1',fmtC(st.C1),'C1','l'):schR(150,178,'v','R4',fmtR(st.R4),'R4','l'));
+    s+=(isLP?schC(150,178,'v','C1',fmtC(st.C1),'C1'):schR(150,178,'v','R4',fmtR(st.R4),'R4'));
     s+=schGnd(150,204);
     s+=schOpAmp(350,y0,false);
     s+=wire([[428,y0],[700,y0]]);
@@ -2216,10 +2217,10 @@ function bindUI(){
     }
     setSeg('segOrder',String(state.order));
     const orderBox=$('segOrder').querySelectorAll('button');
-    orderBox.forEach(b=>{b.disabled=(v==='mfbp'||FIRST_ORDER(v));});
+    orderBox.forEach(b=>{b.disabled=b.dataset.v==='1'?!FIRST_ORDER(v):(v==='mfbp'||FIRST_ORDER(v));});
     requestUpdate();
   });
-  seg('segOrder',v=>{state.order=+v;state.comps=null;requestUpdate();});
+  seg('segOrder',v=>{if(FIRST_ORDER(state.topo))return;state.order=+v;state.comps=null;requestUpdate();});
   seg('segOp',v=>{state.opamp=v;requestUpdate();});
   seg('segReal',v=>{state.real=(v==='real');requestUpdate();});
   seg('segAxis',v=>{state.axisLog=(v==='log');requestUpdate();});
