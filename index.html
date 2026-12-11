@@ -152,7 +152,12 @@ nav.jump button.jumpbtn:hover{background:#ffc95a}
 
 /* ---------- canvases ---------- */
 .screen{background:#05080b;border:1px solid var(--line);border-radius:12px;padding:5px;box-shadow:inset 0 0 40px #000, 0 10px 30px -20px #000}
-#cirSvg svg{max-width:1000px;margin:0 auto}
+#cirSvg{overflow-x:auto;overflow-y:hidden;touch-action:pan-y;cursor:grab;-webkit-overflow-scrolling:touch;scrollbar-width:thin}
+#cirSvg.drag{cursor:grabbing}
+#cirSvg svg{display:block;width:100%;height:auto;max-width:1000px;margin:0 auto}
+@media(max-width:760px){#cirSvg svg{width:var(--schw,680px);max-width:none;margin:0}}
+#schHint{display:none;margin:8px 0 0;font-size:.72rem;color:#7d8b9e;letter-spacing:.02em}
+@media(max-width:760px){#schHint{display:block}}
 canvas{width:100%;display:block;border-radius:8px;background:#060a0d}
 /* ---------- editable component values ---------- */
 .cirScreen{position:relative}
@@ -379,6 +384,7 @@ footer{text-align:center;color:var(--dim);padding:26px 16px 90px;font-size:.82re
     <div id="cirSvg"></div>
     <div class="pop" id="compPop" hidden></div>
   </div>
+  <p id="schHint">Drag sideways to pan &middot; pinch to zoom</p>
   <div class="legend">
     <span><b style="background:#ffd257"></b>signal in</span>
     <span><b style="background:#3ad6c4"></b>filtered out</span>
@@ -1717,7 +1723,7 @@ function openCompPop(field,anchor){
 function drawCircuit(){
   const st=D.stages[0];
   const y0=118,mid=149;
-  let s='<svg viewBox="0 0 760 300" xmlns="http://www.w3.org/2000/svg" style="width:100%;height:auto;display:block">';
+  let s='<svg viewBox="0 0 760 300" xmlns="http://www.w3.org/2000/svg" style="display:block">';
   s+='<style>.sch text{font-family:ui-monospace,Menlo,monospace}.w{stroke:#a9b7c9;stroke-width:1.8;fill:none;stroke-linecap:round;stroke-linejoin:round}.dot{fill:#a9b7c9}.rl{fill:#7d8b9e;font-size:11px}.rv{fill:#e9eef6;font-size:11.5px;font-weight:700}.term{fill:#ffd257;font-size:12px;font-weight:700}.outl{fill:#3ad6c4;font-size:12px;font-weight:700}.amp{fill:#161d27;stroke:#9d8cff;stroke-width:1.8}.sign{fill:#9d8cff;font-size:15px;font-weight:700}.gnd{stroke:#6b7889;stroke-width:1.6;fill:none}.tag{fill:#5d6675;font-size:10px;letter-spacing:.08em}</style>';
   s+='<g class="sch">';
   s+='<circle cx="14" cy="'+y0+'" r="4" fill="#ffd257"/><text class="term" x="24" y="'+((state.topo==='notch')?y0-22:y0-9)+'">Vin</text>';
@@ -1768,27 +1774,27 @@ function drawCircuit(){
     /* twin-T: input bus on the left feeds R1 (top) and C1 (bottom); the two
        centre taps meet at the mid node, which the R5/R6 divider bootstraps */
     s+='<line class="w" x1="18" y1="'+yT+'" x2="18" y2="'+yB+'"/>';
-    s+=wire([[18,yT],[134,yT]]);
-    s+=schR(160,yT,'h','R1',fmtR(st.R1),'R1');
-    s+=wire([[186,yT],[247,yT]]);
-    s+=dot(205,yT);
-    s+=schR(273,yT,'h','R2',fmtR(st.R2),'R2');
-    s+=wire([[299,yT],[341,yT]]);
-    s+=wire([[18,yB],[134,yB]]);
-    s+=schC(160,yB,'h','C1',fmtC(st.C1),'C1');
-    s+=wire([[186,yB],[247,yB]]);
-    s+=dot(205,yB);
-    s+=schC(273,yB,'h','C2',fmtC(st.C2),'C2');
-    s+=wire([[299,yB],[341,yB]]);
+    s+=wire([[18,yT],[164,yT]]);
+    s+=schR(190,yT,'h','R1',fmtR(st.R1),'R1');
+    s+=wire([[216,yT],[274,yT]]);
+    s+=dot(245,yT);
+    s+=schR(300,yT,'h','R2',fmtR(st.R2),'R2');
+    s+=wire([[326,yT],[341,yT]]);
+    s+=wire([[18,yB],[164,yB]]);
+    s+=schC(190,yB,'h','C1',fmtC(st.C1),'C1');
+    s+=wire([[216,yB],[274,yB]]);
+    s+=dot(245,yB);
+    s+=schC(300,yB,'h','C2',fmtC(st.C2),'C2');
+    s+=wire([[326,yB],[341,yB]]);
     /* the shunt pair between the two taps */
-    s+=wire([[205,yT],[205,70]]);
-    s+=schR(205,96,'v','R3',fmtR(st.R3),'R3');
-    s+=wire([[205,122],[205,yMid]]);
-    s+=wire([[205,yB],[205,192]]);
-    s+=schC(205,166,'v','C3',fmtC(st.C3));
-    s+=wire([[205,140],[205,yMid]]);
-    s+=dot(205,yMid);
-    s+='<text class="tag" x="222" y="'+yMid+'">twin-T mid node</text>';
+    s+=wire([[245,yT],[245,74]]);
+    s+=schR(245,100,'v','R3',fmtR(st.R3),'R3','l');
+    s+=wire([[245,126],[245,yMid]]);
+    s+=wire([[245,yB],[245,192]]);
+    s+=schC(245,166,'v','C3',fmtC(st.C3),'C3','l');
+    s+=wire([[245,140],[245,yMid]]);
+    s+=dot(245,yMid);
+    s+='<text class="tag" x="262" y="'+yMid+'">twin-T mid node</text>';
     /* right tie into the non-inverting input */
     s+=wire([[341,yT],[341,yB]]);
     s+=dot(341,yMid);
@@ -1800,14 +1806,14 @@ function drawCircuit(){
     s+=wire([[405,yMid+16],[391,yMid+16],[391,272],[620,272],[620,yMid]]);
     s+=dot(620,yMid);
     /* bootstrap divider: Vout -> R5 -> mid node, mid node -> R6 -> ground */
-    s+=wire([[620,yMid],[620,22],[64,22],[64,46]]);
-    s+=schR(64,72,'v','R5',fmtR(st.R5||0),'R5');
-    s+=wire([[64,98],[64,110]]);
-    s+=dot(64,110);
-    s+=wire([[64,110],[64,118],[150,118],[150,yMid],[205,yMid]]);
-    s+=wire([[64,110],[64,124]]);
-    s+=schR(64,150,'v','R6',fmtR(st.R6),'R6');
-    s+=schGnd(64,176);
+    s+=wire([[620,yMid],[620,22],[72,22],[72,46]]);
+    s+=schR(72,72,'v','R5',fmtR(st.R5||0),'R5');
+    s+=wire([[72,98],[72,110]]);
+    s+=dot(72,110);
+    s+=wire([[72,110],[72,118],[170,118],[170,yMid],[245,yMid]]);
+    s+=wire([[72,110],[72,124]]);
+    s+=schR(72,150,'v','R6',fmtR(st.R6),'R6');
+    s+=schGnd(72,176);
   }
   if(state.order===4&&(state.topo==='sklp'||state.topo==='skhp')){
     s+='<text class="tag" x="14" y="290">4th order: this stage is repeated. Stage 2 is identical except R4 = '+fmtR(D.stages[1].R4)+' (Q = '+D.stages[1].q.toFixed(3)+'), and stage 1 feeds stage 2.</text>';
@@ -2215,6 +2221,36 @@ function bindUI(){
     if(!g)return;
     if(e.key==='Enter'||e.key===' '){e.preventDefault();openCompPop(g.dataset.f,g);}
   });
+  /* pan and pinch-zoom the schematic on narrow screens */
+  let sc=1,pts=new Map(),startDist=0,startScale=1,startX=0,startScroll=0,dragged=false;
+  const schBox=$('cirSvg');
+  const applyScale=()=>{
+    if(window.innerWidth<=760)schBox.style.setProperty('--schw',Math.round(680*sc)+'px');
+    else{schBox.style.removeProperty('--schw');sc=1;}
+  };
+  schBox.addEventListener('pointerdown',e=>{
+    if(e.pointerType==='mouse'&&e.button!==0)return;
+    pts.set(e.pointerId,{x:e.clientX,y:e.clientY});
+    if(pts.size===1){startX=e.clientX;startScroll=schBox.scrollLeft;dragged=false;schBox.classList.add('drag');}
+    if(pts.size===2){const a=[...pts.values()];startDist=Math.hypot(a[0].x-a[1].x,a[0].y-a[1].y);startScale=sc;}
+  });
+  schBox.addEventListener('pointermove',e=>{
+    if(!pts.has(e.pointerId))return;
+    pts.set(e.pointerId,{x:e.clientX,y:e.clientY});
+    if(pts.size===1&&schBox.scrollWidth>schBox.clientWidth+2){
+      const dx=e.clientX-startX;
+      if(Math.abs(dx)>6)dragged=true;
+      schBox.scrollLeft=startScroll-dx;
+    }else if(pts.size===2&&startDist>0){
+      const a=[...pts.values()];const d=Math.hypot(a[0].x-a[1].x,a[0].y-a[1].y);
+      sc=Math.min(3,Math.max(.7,startScale*d/startDist));applyScale();dragged=true;
+    }
+  });
+  const endPt=e=>{pts.delete(e.pointerId);if(pts.size<2)startDist=0;if(!pts.size)schBox.classList.remove('drag');};
+  ['pointerup','pointercancel'].forEach(t=>schBox.addEventListener(t,endPt));
+  schBox.addEventListener('click',e=>{if(dragged){e.stopImmediatePropagation();e.preventDefault();dragged=false;}},true);
+  window.addEventListener('resize',applyScale);
+  applyScale();
   document.addEventListener('pointerdown',e=>{
     const pop=$('compPop');
     if(!pop||pop.hidden)return;
