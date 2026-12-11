@@ -1472,7 +1472,7 @@ function cmpGroup(f,valTxt,hx,hy,hw,hh){
   return '<g class="cmp" data-f="'+f+'" tabindex="0" role="button" aria-label="set '+f+'">'+
     '<rect class="hit" x="'+hx+'" y="'+hy+'" width="'+hw+'" height="'+hh+'" rx="5"/>'+valTxt+'</g>';
 }
-function schR(x,y,dir,lab,val,f){
+function schR(x,y,dir,lab,val,f,side){
   const L=26,h=18;
   let o='';
   if(dir==='h'){
@@ -1491,12 +1491,17 @@ function schR(x,y,dir,lab,val,f){
     d+=' L'+x+' '+(y+h);
     o+='<path class="w" d="'+d+'"/>';
     o+='<line class="w" x1="'+x+'" y1="'+(y+h)+'" x2="'+x+'" y2="'+(y+L)+'"/>';
-    o+='<text class="rl" x="'+(x+14)+'" y="'+(y-6)+'">'+lab+'</text>';
-    o+=cmpGroup(f,'<text class="rv" x="'+(x+14)+'" y="'+(y+8)+'">'+val+'</text>',x+11,y-4,62,18);
+    if(side==='l'){
+      o+='<text class="rl" x="'+(x-14)+'" y="'+(y-6)+'" text-anchor="end">'+lab+'</text>';
+      o+=cmpGroup(f,'<text class="rv" x="'+(x-14)+'" y="'+(y+8)+'" text-anchor="end">'+val+'</text>',x-73,y-4,62,18);
+    }else{
+      o+='<text class="rl" x="'+(x+14)+'" y="'+(y-6)+'">'+lab+'</text>';
+      o+=cmpGroup(f,'<text class="rv" x="'+(x+14)+'" y="'+(y+8)+'">'+val+'</text>',x+11,y-4,62,18);
+    }
   }
   return o;
 }
-function schC(x,y,dir,lab,val,f){
+function schC(x,y,dir,lab,val,f,side){
   const L=26,g=4,p=11;
   let o='';
   if(dir==='h'){
@@ -1511,8 +1516,13 @@ function schC(x,y,dir,lab,val,f){
     o+='<line class="w" x1="'+(x-p)+'" y1="'+(y-g)+'" x2="'+(x+p)+'" y2="'+(y-g)+'"/>';
     o+='<line class="w" x1="'+(x-p)+'" y1="'+(y+g)+'" x2="'+(x+p)+'" y2="'+(y+g)+'"/>';
     o+='<line class="w" x1="'+x+'" y1="'+(y+g)+'" x2="'+x+'" y2="'+(y+L)+'"/>';
-    o+='<text class="rl" x="'+(x+16)+'" y="'+(y-4)+'">'+lab+'</text>';
-    o+=cmpGroup(f,'<text class="rv" x="'+(x+16)+'" y="'+(y+10)+'">'+val+'</text>',x+13,y-2,62,18);
+    if(side==='l'){
+      o+='<text class="rl" x="'+(x-16)+'" y="'+(y-4)+'" text-anchor="end">'+lab+'</text>';
+      o+=cmpGroup(f,'<text class="rv" x="'+(x-16)+'" y="'+(y+10)+'" text-anchor="end">'+val+'</text>',x-75,y-2,62,18);
+    }else{
+      o+='<text class="rl" x="'+(x+16)+'" y="'+(y-4)+'">'+lab+'</text>';
+      o+=cmpGroup(f,'<text class="rv" x="'+(x+16)+'" y="'+(y+10)+'">'+val+'</text>',x+13,y-2,62,18);
+    }
   }
   return o;
 }
@@ -1719,7 +1729,7 @@ function drawCircuit(){
     s+=e1+wire([[116,y0],[189,y0]])+e2+wire([[241,y0],[330,y0],[330,y0-16],[350,y0-16]]);
     s+=dot(150,y0)+dot(300,y0);
     s+=wire([[300,y0],[300,152]]);
-    s+=(state.topo==='sklp'?schC(300,178,'v','C2',fmtC(st.C2),'C2'):schR(300,178,'v','R2',fmtR(st.R2),'R2'));
+    s+=(state.topo==='sklp'?schC(300,178,'v','C2',fmtC(st.C2),'C2','l'):schR(300,178,'v','R2',fmtR(st.R2),'R2','l'));
     s+=schGnd(300,204);
     s+=schOpAmp(350,y0,false);
     s+=wire([[428,y0],[700,y0]]);
@@ -1732,7 +1742,7 @@ function drawCircuit(){
     s+=dot(470,196);
     s+=schR(470,224,'v','R3',fmtR(st.R3),'R3');
     s+=schGnd(470,250);
-    s+='<text class="tag" x="150" y="168" text-anchor="middle">node A</text><text class="tag" x="272" y="168" text-anchor="end">node B</text>';
+    s+='<text class="tag" x="150" y="168" text-anchor="middle">node A</text><text class="tag" x="296" y="100" text-anchor="end">node B</text>';
   } else if(state.topo==='mfbp'){
     s+=schC(90,y0,'h','C1',fmtC(st.C1),'C1');
     s+=wire([[116,y0],[150,y0]]);s+=dot(150,y0);
@@ -1743,7 +1753,7 @@ function drawCircuit(){
     s+=wire([[150,y0],[199,y0]]);s+=wire([[251,y0],[330,y0],[330,y0-16],[350,y0-16]]);
     s+=dot(300,y0);
     s+=wire([[300,y0],[300,152]]);
-    s+=schR(300,178,'v','R3',fmtR(st.R3),'R3');
+    s+=schR(300,178,'v','R3',fmtR(st.R3),'R3','l');
     s+=schGnd(300,204);
     s+=schOpAmp(350,y0,true);
     s+=wire([[350,y0+16],[338,y0+16],[338,236]]);s+=schGnd(338,236);
