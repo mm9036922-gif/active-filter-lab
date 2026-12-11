@@ -1720,7 +1720,7 @@ function drawCircuit(){
   let s='<svg viewBox="0 0 760 300" xmlns="http://www.w3.org/2000/svg" style="width:100%;height:auto;display:block">';
   s+='<style>.sch text{font-family:ui-monospace,Menlo,monospace}.w{stroke:#a9b7c9;stroke-width:1.8;fill:none;stroke-linecap:round;stroke-linejoin:round}.dot{fill:#a9b7c9}.rl{fill:#7d8b9e;font-size:11px}.rv{fill:#e9eef6;font-size:11.5px;font-weight:700}.term{fill:#ffd257;font-size:12px;font-weight:700}.outl{fill:#3ad6c4;font-size:12px;font-weight:700}.amp{fill:#161d27;stroke:#9d8cff;stroke-width:1.8}.sign{fill:#9d8cff;font-size:15px;font-weight:700}.gnd{stroke:#6b7889;stroke-width:1.6;fill:none}.tag{fill:#5d6675;font-size:10px;letter-spacing:.08em}</style>';
   s+='<g class="sch">';
-  s+='<circle cx="14" cy="'+y0+'" r="4" fill="#ffd257"/><text class="term" x="24" y="'+(y0-9)+'">Vin</text>';
+  s+='<circle cx="14" cy="'+y0+'" r="4" fill="#ffd257"/><text class="term" x="24" y="'+((state.topo==='notch')?y0-22:y0-9)+'">Vin</text>';
   if(state.topo!=='notch')s+='<line class="w" x1="18" y1="'+y0+'" x2="64" y2="'+y0+'"/>';
 
   if(state.topo==='sklp'||state.topo==='skhp'){
