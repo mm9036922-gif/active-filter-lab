@@ -1472,7 +1472,7 @@ function cmpGroup(f,valTxt,hx,hy,hw,hh){
   return '<g class="cmp" data-f="'+f+'" tabindex="0" role="button" aria-label="set '+f+'">'+
     '<rect class="hit" x="'+hx+'" y="'+hy+'" width="'+hw+'" height="'+hh+'" rx="5"/>'+valTxt+'</g>';
 }
-function schR(x,y,dir,lab,val,f){
+function schR(x,y,dir,lab,val,f,side){
   const L=26,h=18;
   let o='';
   if(dir==='h'){
@@ -1491,12 +1491,17 @@ function schR(x,y,dir,lab,val,f){
     d+=' L'+x+' '+(y+h);
     o+='<path class="w" d="'+d+'"/>';
     o+='<line class="w" x1="'+x+'" y1="'+(y+h)+'" x2="'+x+'" y2="'+(y+L)+'"/>';
-    o+='<text class="rl" x="'+(x+14)+'" y="'+(y-6)+'">'+lab+'</text>';
-    o+=cmpGroup(f,'<text class="rv" x="'+(x+14)+'" y="'+(y+8)+'">'+val+'</text>',x+11,y-4,62,18);
+    if(side==='l'){
+      o+='<text class="rl" x="'+(x-14)+'" y="'+(y-6)+'" text-anchor="end">'+lab+'</text>';
+      o+=cmpGroup(f,'<text class="rv" x="'+(x-14)+'" y="'+(y+8)+'" text-anchor="end">'+val+'</text>',x-73,y-4,62,18);
+    }else{
+      o+='<text class="rl" x="'+(x+14)+'" y="'+(y-6)+'">'+lab+'</text>';
+      o+=cmpGroup(f,'<text class="rv" x="'+(x+14)+'" y="'+(y+8)+'">'+val+'</text>',x+11,y-4,62,18);
+    }
   }
   return o;
 }
-function schC(x,y,dir,lab,val,f){
+function schC(x,y,dir,lab,val,f,side){
   const L=26,g=4,p=11;
   let o='';
   if(dir==='h'){
@@ -1511,8 +1516,13 @@ function schC(x,y,dir,lab,val,f){
     o+='<line class="w" x1="'+(x-p)+'" y1="'+(y-g)+'" x2="'+(x+p)+'" y2="'+(y-g)+'"/>';
     o+='<line class="w" x1="'+(x-p)+'" y1="'+(y+g)+'" x2="'+(x+p)+'" y2="'+(y+g)+'"/>';
     o+='<line class="w" x1="'+x+'" y1="'+(y+g)+'" x2="'+x+'" y2="'+(y+L)+'"/>';
-    o+='<text class="rl" x="'+(x+16)+'" y="'+(y-4)+'">'+lab+'</text>';
-    o+=cmpGroup(f,'<text class="rv" x="'+(x+16)+'" y="'+(y+10)+'">'+val+'</text>',x+13,y-2,62,18);
+    if(side==='l'){
+      o+='<text class="rl" x="'+(x-16)+'" y="'+(y-4)+'" text-anchor="end">'+lab+'</text>';
+      o+=cmpGroup(f,'<text class="rv" x="'+(x-16)+'" y="'+(y+10)+'" text-anchor="end">'+val+'</text>',x-75,y-2,62,18);
+    }else{
+      o+='<text class="rl" x="'+(x+16)+'" y="'+(y-4)+'">'+lab+'</text>';
+      o+=cmpGroup(f,'<text class="rv" x="'+(x+16)+'" y="'+(y+10)+'">'+val+'</text>',x+13,y-2,62,18);
+    }
   }
   return o;
 }
@@ -1711,7 +1721,7 @@ function drawCircuit(){
   s+='<style>.sch text{font-family:ui-monospace,Menlo,monospace}.w{stroke:#a9b7c9;stroke-width:1.8;fill:none;stroke-linecap:round;stroke-linejoin:round}.dot{fill:#a9b7c9}.rl{fill:#7d8b9e;font-size:11px}.rv{fill:#e9eef6;font-size:11.5px;font-weight:700}.term{fill:#ffd257;font-size:12px;font-weight:700}.outl{fill:#3ad6c4;font-size:12px;font-weight:700}.amp{fill:#161d27;stroke:#9d8cff;stroke-width:1.8}.sign{fill:#9d8cff;font-size:15px;font-weight:700}.gnd{stroke:#6b7889;stroke-width:1.6;fill:none}.tag{fill:#5d6675;font-size:10px;letter-spacing:.08em}</style>';
   s+='<g class="sch">';
   s+='<circle cx="14" cy="'+y0+'" r="4" fill="#ffd257"/><text class="term" x="24" y="'+(y0-9)+'">Vin</text>';
-  s+='<line class="w" x1="18" y1="'+y0+'" x2="40" y2="'+y0+'"/>';
+  if(state.topo!=='notch')s+='<line class="w" x1="18" y1="'+y0+'" x2="64" y2="'+y0+'"/>';
 
   if(state.topo==='sklp'||state.topo==='skhp'){
     const e1=state.topo==='sklp'?schR(90,y0,'h','R1',fmtR(st.R1),'R1'):schC(90,y0,'h','C1',fmtC(st.C1),'C1');
@@ -1719,7 +1729,7 @@ function drawCircuit(){
     s+=e1+wire([[116,y0],[189,y0]])+e2+wire([[241,y0],[330,y0],[330,y0-16],[350,y0-16]]);
     s+=dot(150,y0)+dot(300,y0);
     s+=wire([[300,y0],[300,152]]);
-    s+=(state.topo==='sklp'?schC(300,178,'v','C2',fmtC(st.C2),'C2'):schR(300,178,'v','R2',fmtR(st.R2),'R2'));
+    s+=(state.topo==='sklp'?schC(300,178,'v','C2',fmtC(st.C2),'C2','l'):schR(300,178,'v','R2',fmtR(st.R2),'R2','l'));
     s+=schGnd(300,204);
     s+=schOpAmp(350,y0,false);
     s+=wire([[428,y0],[700,y0]]);
@@ -1732,7 +1742,7 @@ function drawCircuit(){
     s+=dot(470,196);
     s+=schR(470,224,'v','R3',fmtR(st.R3),'R3');
     s+=schGnd(470,250);
-    s+='<text class="tag" x="150" y="168" text-anchor="middle">node A</text><text class="tag" x="272" y="168" text-anchor="end">node B</text>';
+    s+='<text class="tag" x="150" y="168" text-anchor="middle">node A</text><text class="tag" x="296" y="100" text-anchor="end">node B</text>';
   } else if(state.topo==='mfbp'){
     s+=schC(90,y0,'h','C1',fmtC(st.C1),'C1');
     s+=wire([[116,y0],[150,y0]]);s+=dot(150,y0);
@@ -1743,7 +1753,7 @@ function drawCircuit(){
     s+=wire([[150,y0],[199,y0]]);s+=wire([[251,y0],[330,y0],[330,y0-16],[350,y0-16]]);
     s+=dot(300,y0);
     s+=wire([[300,y0],[300,152]]);
-    s+=schR(300,178,'v','R3',fmtR(st.R3),'R3');
+    s+=schR(300,178,'v','R3',fmtR(st.R3),'R3','l');
     s+=schGnd(300,204);
     s+=schOpAmp(350,y0,true);
     s+=wire([[350,y0+16],[338,y0+16],[338,236]]);s+=schGnd(338,236);
@@ -1754,40 +1764,50 @@ function drawCircuit(){
     s+=dot(470,y0);
     s+='<text class="tag" x="112" y="252">inverting input</text>';
   } else {
-    const yT=84,yB=214;
+    const yT=56,yB=206,yMid=131;
+    /* twin-T: input bus on the left feeds R1 (top) and C1 (bottom); the two
+       centre taps meet at the mid node, which the R5/R6 divider bootstraps */
     s+='<line class="w" x1="18" y1="'+yT+'" x2="18" y2="'+yB+'"/>';
-    s+=wire([[18,yT],[64,yT]]);
-    s+=schR(90,yT,'h','R1',fmtR(st.R1),'R1');
-    s+=wire([[116,yT],[189,yT]]);
-    s+=schR(215,yT,'h','R2',fmtR(st.R2),'R2');
-    s+=wire([[241,yT],[286,yT]]);
-    s+=dot(150,yT);
-    s+=wire([[18,yB],[64,yB]]);
-    s+=schC(90,yB,'h','C1',fmtC(st.C1),'C1');
-    s+=wire([[116,yB],[189,yB]]);
-    s+=schC(215,yB,'h','C2',fmtC(st.C2),'C2');
-    s+=wire([[241,yB],[286,yB]]);
-    s+=dot(150,yB);
-    s+=wire([[150,yT],[150,mid-26]]);
-    s+=schR(150,mid-4,'v','R3',fmtR(st.R3));
-    s+=wire([[150,yB],[150,mid+26]]);
-    s+=schC(150,mid+6,'v','C3',fmtC(st.C3));
-    s+=dot(150,mid);
-    s+=wire([[150,mid],[100,mid],[100,y0],[40,y0]]);
-    s+=wire([[286,yT],[286,yB]]);
-    s+=dot(286,mid);
-    s+=wire([[286,mid],[330,mid],[330,mid-16],[350,mid-16]]);
-    s+=schOpAmp(350,mid,false);
-    s+=wire([[428,mid],[700,mid]]);
-    s+='<circle cx="704" cy="'+mid+'" r="4" fill="#3ad6c4"/><text class="outl" x="640" y="'+(mid-9)+'">Vout</text>';
-    s+=wire([[350,mid+16],[336,mid+16],[336,268],[620,268],[620,mid]]);
-    s+=wire([[428,mid],[500,mid],[500,44],[40,44],[40,y0-26]]);
-    s+=schR(40,y0-6,'v','R5',fmtR(st.R5||0),'R5');
-    s+=dot(40,y0);
-    s+=wire([[40,y0+26],[40,y0+34]]);
-    s+=schR(40,y0+60,'v','R6',fmtR(st.R6),'R6');
-    s+=schGnd(40,y0+86);
-    s+='<text class="tag" x="252" y="270">twin-T mid node</text>';
+    s+=wire([[18,yT],[134,yT]]);
+    s+=schR(160,yT,'h','R1',fmtR(st.R1),'R1');
+    s+=wire([[186,yT],[247,yT]]);
+    s+=dot(205,yT);
+    s+=schR(273,yT,'h','R2',fmtR(st.R2),'R2');
+    s+=wire([[299,yT],[341,yT]]);
+    s+=wire([[18,yB],[134,yB]]);
+    s+=schC(160,yB,'h','C1',fmtC(st.C1),'C1');
+    s+=wire([[186,yB],[247,yB]]);
+    s+=dot(205,yB);
+    s+=schC(273,yB,'h','C2',fmtC(st.C2),'C2');
+    s+=wire([[299,yB],[341,yB]]);
+    /* the shunt pair between the two taps */
+    s+=wire([[205,yT],[205,70]]);
+    s+=schR(205,96,'v','R3',fmtR(st.R3),'R3');
+    s+=wire([[205,122],[205,yMid]]);
+    s+=wire([[205,yB],[205,192]]);
+    s+=schC(205,166,'v','C3',fmtC(st.C3));
+    s+=wire([[205,140],[205,yMid]]);
+    s+=dot(205,yMid);
+    s+='<text class="tag" x="222" y="'+yMid+'">twin-T mid node</text>';
+    /* right tie into the non-inverting input */
+    s+=wire([[341,yT],[341,yB]]);
+    s+=dot(341,yMid);
+    s+=wire([[341,yMid],[385,yMid],[385,yMid-16],[405,yMid-16]]);
+    s+=schOpAmp(405,yMid,false);
+    s+=wire([[483,yMid],[700,yMid]]);
+    s+='<circle cx="704" cy="'+yMid+'" r="4" fill="#3ad6c4"/><text class="outl" x="640" y="'+(yMid-9)+'">Vout</text>';
+    /* unity-gain follower return */
+    s+=wire([[405,yMid+16],[391,yMid+16],[391,272],[620,272],[620,yMid]]);
+    s+=dot(620,yMid);
+    /* bootstrap divider: Vout -> R5 -> mid node, mid node -> R6 -> ground */
+    s+=wire([[620,yMid],[620,22],[44,22],[44,46]]);
+    s+=schR(44,72,'v','R5',fmtR(st.R5||0),'R5');
+    s+=wire([[44,98],[44,110]]);
+    s+=dot(44,110);
+    s+=wire([[44,110],[112,110],[112,yMid],[205,yMid]]);
+    s+=wire([[44,110],[44,124]]);
+    s+=schR(44,150,'v','R6',fmtR(st.R6),'R6');
+    s+=schGnd(44,176);
   }
   if(state.order===4&&(state.topo==='sklp'||state.topo==='skhp')){
     s+='<text class="tag" x="14" y="290">4th order: this stage is repeated. Stage 2 is identical except R4 = '+fmtR(D.stages[1].R4)+' (Q = '+D.stages[1].q.toFixed(3)+'), and stage 1 feeds stage 2.</text>';
