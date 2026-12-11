@@ -1794,7 +1794,7 @@ function drawCircuit(){
     s+=schC(245,166,'v','C3',fmtC(st.C3),'C3','l');
     s+=wire([[245,140],[245,yMid]]);
     s+=dot(245,yMid);
-    s+='<text class="tag" x="262" y="'+yMid+'">twin-T mid node</text>';
+    s+='<text class="tag" x="258" y="'+(yMid+4)+'">twin-T node</text>';
     /* right tie into the non-inverting input */
     s+=wire([[341,yT],[341,yB]]);
     s+=dot(341,yMid);
