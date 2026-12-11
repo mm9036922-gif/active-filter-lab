@@ -132,6 +132,22 @@ code{font-family:var(--mono);font-size:.85em;background:#0b0f14;border:1px solid
 .stat{background:#0b0f14;border:1px solid var(--line);border-radius:10px;padding:8px 10px}
 .stat span{display:block;font-size:.62rem;letter-spacing:.07em;text-transform:uppercase;color:var(--dim);font-weight:700;margin-bottom:2px}
 .stat strong{display:block;font:700 .92rem var(--mono);color:var(--txt);font-weight:700;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.stats.eng{grid-template-columns:repeat(auto-fit,minmax(150px,1fr));margin-top:10px}
+nav.jump button.jumpbtn{flex:none;font:700 .78rem system-ui;color:#0a0d11;background:var(--amber);border:0;padding:7px 13px;border-radius:9px;cursor:pointer;margin-left:6px;white-space:nowrap}
+nav.jump button.jumpbtn:hover{background:#ffc95a}
+/* ---------- presentation bar ---------- */
+.demo{position:fixed;left:0;right:0;bottom:0;z-index:95;background:#0b0f14f2;border-top:1px solid #2b3644;box-shadow:0 -12px 34px #000b;padding:10px 14px}
+.demo[hidden]{display:none}
+.dwrap{max-width:1120px;margin:0 auto;display:flex;gap:14px;align-items:center;flex-wrap:wrap}
+.dtext{flex:1 1 340px;min-width:0}
+.dtext .dstep{display:inline-block;font:700 .62rem var(--mono);letter-spacing:.1em;color:var(--amber);margin-right:8px}
+.dtext b{display:block;font:700 .95rem system-ui;color:var(--txt);margin:1px 0 2px}
+.dtext .dbody{font-size:.8rem;color:var(--mut);line-height:1.35}
+.dbtns{display:flex;gap:8px;flex:none}
+.dbtn{min-height:46px;padding:0 18px;font:700 .86rem system-ui;border-radius:11px;border:1px solid #2b3644;background:#131a23;color:var(--txt);cursor:pointer;touch-action:manipulation}
+.dbtn.go{background:var(--amber);border-color:var(--amber);color:#0a0d11}
+.dbtn:disabled{opacity:.38;cursor:default}
+@media(max-width:560px){.dtext b{font-size:.86rem}.dbtn{min-height:44px;padding:0 14px;font-size:.8rem}}
 .stat.good strong{color:var(--green)} .stat.bad strong{color:var(--red)} .stat.mid strong{color:var(--amber)}
 
 /* ---------- canvases ---------- */
@@ -264,6 +280,7 @@ footer{text-align:center;color:var(--dim);padding:26px 16px 90px;font-size:.82re
   <a href="#compare">Passive vs active</a>
   <a href="#lab">Lab questions</a>
   <a href="#theory">Theory</a>
+  <button class="jumpbtn" id="btnPresent" type="button">&#9654; Present</button>
 </div></nav>
 
 <main class="wrap">
@@ -408,7 +425,7 @@ footer{text-align:center;color:var(--dim);padding:26px 16px 90px;font-size:.82re
     <span><b style="background:#ffffff"></b>generator frequency</span>
     <span><b style="background:#3ad6c4"></b>−3 dB points</span>
   </div>
-  <div class="stats" id="bodeStats" style="margin-top:12px"></div>
+  <div class="stats eng" id="bodeStats" style="margin-top:12px"></div>
 </section>
 
 <!-- ============ 5. SPECTRUM ============ -->
@@ -430,7 +447,7 @@ footer{text-align:center;color:var(--dim);padding:26px 16px 90px;font-size:.82re
     <span><b style="background:#ffd257"></b>generator harmonics</span>
     <span><b style="background:#3ad6c4"></b>after the filter</span>
   </div>
-  <div class="stats" id="specStats" style="margin-top:12px"></div>
+  <div class="stats eng" id="specStats" style="margin-top:12px"></div>
 </section>
 </div>
 
@@ -445,6 +462,7 @@ footer{text-align:center;color:var(--dim);padding:26px 16px 90px;font-size:.82re
   <div class="stats" id="designStats" style="margin-top:12px"></div>
   <div style="display:flex;gap:8px;margin-top:12px;flex-wrap:wrap">
     <button class="btn amber" id="btnCopy">Copy design values</button>
+    <button class="btn ghost" id="btnShare">Copy link to this design</button>
     <button class="btn ghost" id="btnPrint">Print / save as PDF</button>
   </div>
   <p class="note" style="margin-top:8px">Capacitors come from the E6 series (1.0, 1.5, 2.2, 3.3, 4.7, 6.8) and resistors from E24, the series used for 1 % metal film parts. A 1 % resistor and a 5 % film capacitor are assumed when the tolerance cloud is switched on. A value you set by hand on the schematic is marked <span class="cust">custom</span> and used exactly as typed, standard series or not.</p>
@@ -578,6 +596,21 @@ footer{text-align:center;color:var(--dim);padding:26px 16px 90px;font-size:.82re
 </section>
 
 </main>
+
+<div class="demo" id="demoBar" hidden>
+  <div class="dwrap">
+    <div class="dtext">
+      <span class="dstep" id="demoStep">1 / 6</span>
+      <b id="demoTitle">Presentation</b>
+      <div class="dbody" id="demoBody"></div>
+    </div>
+    <div class="dbtns">
+      <button class="dbtn" id="demoBack" type="button">&#9664; Back</button>
+      <button class="dbtn go" id="demoNext" type="button">Next &#9654;</button>
+      <button class="dbtn" id="demoExit" type="button">Exit</button>
+    </div>
+  </div>
+</div>
 
 <footer>Developed for Electronic Circuits 3 Course &copy; 2026 / 2027 - All Rights Reserved. Mustafa Mahmoud Salah.<br><a href="Active-Filters-Report.pdf" download>Project report (PDF)</a></footer>
 <script>
@@ -2057,6 +2090,8 @@ function update(){
   updateWarn();
   Object.keys(knobs).forEach(k=>knobs[k].sync());
   if(audio)updateAudio();
+  engNumbers();
+  syncHash();
 }
 function updateWarn(){
   const t=[];
@@ -2125,6 +2160,26 @@ function bindUI(){
     if(navigator.clipboard&&navigator.clipboard.writeText)navigator.clipboard.writeText(txt).then(done,()=>fallbackCopy(txt,done));
     else fallbackCopy(txt,done);
   });
+  $('btnShare').addEventListener('click',()=>{
+    const url=shareURL();
+    const b=$('btnShare');
+    const done=()=>{b.textContent='Link copied';setTimeout(()=>{b.textContent='Copy link to this design';},1600);};
+    const show=()=>{b.textContent=url;b.title='Select and copy this link';try{b.select&&b.select();}catch(e){}setTimeout(()=>{b.textContent='Copy link to this design';b.title='';},6000);};
+    if(navigator.clipboard&&navigator.clipboard.writeText)navigator.clipboard.writeText(url).then(done,show);
+    else show();
+  });
+  $('btnPresent').addEventListener('click',demoStart);
+  $('demoNext').addEventListener('click',()=>{if(demoAt>=DEMO.length-1)demoStop();else demoGo(demoAt+1);});
+  $('demoBack').addEventListener('click',()=>{if(demoAt>0)demoGo(demoAt-1);});
+  $('demoExit').addEventListener('click',demoStop);
+  document.addEventListener('keydown',e=>{
+    if($('demoBar').hidden)return;
+    const t=e.target;
+    if(t&&t.closest&&(t.closest('.knob')||t.closest('#compPop')||t.tagName==='INPUT'||t.tagName==='SELECT'||t.tagName==='TEXTAREA'))return;
+    if(e.key==='Escape'){e.preventDefault();demoStop();}
+    else if(e.key==='ArrowRight'){e.preventDefault();if(demoAt>=DEMO.length-1)demoStop();else demoGo(demoAt+1);}
+    else if(e.key==='ArrowLeft'){e.preventDefault();if(demoAt>0)demoGo(demoAt-1);}
+  });
   let rt=null;
   window.addEventListener('resize',()=>{clearTimeout(rt);rt=setTimeout(()=>{drawScope();drawBode();drawSpec();drawCompare();},120);});
   /* tap a printed value to set that part exactly */
@@ -2185,6 +2240,137 @@ function savePng(cv,name){
   a.click();
 }
 
+/* ================= engineer numbers next to the plots ================= */
+function engNumbers(){
+  const st=D.stages[0];
+  const mag=f=>Math.max(Heval(D,f,state.real).mag,1e-12);
+  const f0=Math.max(st.f0,1e-6);
+  const near=st.type==='hp'?f0/10:f0*10;
+  const far=st.type==='hp'?f0/100:f0*100;
+  const slope=20*Math.log10(mag(far)/mag(near));
+  const order=2*D.stages.length;
+  let firstCell='Roll-off',firstVal=slope.toFixed(1)+' dB/dec';
+  if(st.type==='notch'){
+    let deep=1;
+    for(let k=-40;k<=40;k++){const f=f0*Math.pow(1.03,k);const m=mag(f);if(m<deep)deep=m;}
+    firstCell='Notch depth';firstVal=(-20*Math.log10(Math.max(deep,1e-9))).toFixed(1)+' dB';
+  }
+  const L=(HARM&&HARM.list)?HARM.list:[];
+  let a1=0,s2=0,a1o=0,s2o=0;
+  for(let i=0;i<L.length;i++){
+    const h=L[i];
+    if(h.n===1){a1=h.A;a1o=h.A*h.g;}
+    else{s2+=h.A*h.A;const o=h.A*h.g;s2o+=o*o;}
+  }
+  const thdIn=a1>0?Math.sqrt(s2)/a1*100:0;
+  const thdOut=a1o>0?Math.sqrt(s2o)/a1o*100:0;
+  const cell=(l,v)=>'<div class="stat"><span>'+l+'</span><strong>'+v+'</strong></div>';
+  const bs=$('bodeStats'),ss=$('specStats');
+  if(bs)bs.innerHTML=cell(firstCell,firstVal)+cell('Filter order',order+(order===4?'th':'nd'));
+  if(ss)ss.innerHTML=cell('THD at input',thdIn.toFixed(1)+' %')+cell('THD after filter',thdOut.toFixed(1)+' %')+cell('Fundamental',fmtV(a1));
+}
+
+/* ================= shareable link ================= */
+function shareHash(){
+  const o={v:1,t:state.topo,o:state.order,w:state.wave,
+    f:+state.freq.toFixed(4),a:+state.amp.toFixed(4),of:+state.offset.toFixed(4),du:+state.duty.toFixed(2),
+    fc:+state.fc.toFixed(4),q:+state.q.toFixed(5),g:+state.gainDb.toFixed(2),s:+state.supply.toFixed(2),
+    op:state.opamp,r:state.real?1:0,tol:state.tol?1:0,
+    td:state.tdivIdx,vd:state.vdivIdx,tr:+state.trig.toFixed(3),
+    al:state.axisLog?1:0,ud:state.unitDb?1:0};
+  if(state.comps&&state.comps.stages&&state.comps.stages.length){
+    o.c=state.comps.stages.map(s=>{
+      const r={t:s.type};
+      ['R1','R2','R3','R4','R5','R6','C1','C2'].forEach(k=>{if(typeof s[k]==='number'&&isFinite(s[k]))r[k]=+s[k].toPrecision(6);});
+      return r;
+    });
+    o.co=state.comps.topo;o.cr=state.comps.order;
+  }
+  return '#d='+btoa(JSON.stringify(o)).replace(/\+/g,'-').replace(/\//g,'_').replace(/=+$/,'');
+}
+function shareURL(){return location.origin+location.pathname+shareHash();}
+let hashTimer=null;
+function syncHash(){
+  clearTimeout(hashTimer);
+  hashTimer=setTimeout(()=>{try{history.replaceState(null,'',shareHash());}catch(e){}},450);
+}
+function applyShared(){
+  const m=location.hash.match(/#d=([A-Za-z0-9_-]+)/);
+  if(!m)return false;
+  let o=null;
+  try{o=JSON.parse(atob(m[1].replace(/-/g,'+').replace(/_/g,'/')));}catch(e){o=null;}
+  if(!o||o.v!==1)return false;
+  const num=(v,d)=>(typeof v==='number'&&isFinite(v))?v:d;
+  if(TOPO_NAME[o.t])state.topo=o.t;
+  state.order=o.o===4?4:2;
+  if(['sine','square','triangle','sawtooth'].indexOf(o.w)>=0)state.wave=o.w;
+  state.freq=clamp(num(o.f,state.freq),1,100000);
+  state.amp=clamp(num(o.a,state.amp),0.05,5);
+  state.offset=clamp(num(o.of,state.offset),-5,5);
+  state.duty=clamp(num(o.du,state.duty),5,95);
+  state.fc=clamp(num(o.fc,state.fc),10,50000);
+  state.q=clamp(num(o.q,state.q),0.5,20);
+  state.gainDb=clamp(num(o.g,state.gainDb),0,26);
+  state.supply=clamp(num(o.s,state.supply),5,18);
+  if(OPS[o.op])state.opamp=o.op;
+  state.real=!!o.r;state.tol=!!o.tol;
+  state.tdivIdx=clamp(num(o.td,state.tdivIdx),0,TDIV.length-1);
+  state.vdivIdx=clamp(num(o.vd,state.vdivIdx),0,VDIV.length-1);
+  state.trig=clamp(num(o.tr,state.trig),-5,5);
+  state.axisLog=!!o.al;state.unitDb=!!o.ud;
+  state.comps=(o.c&&o.co&&o.cr)?{topo:o.co,order:o.cr,stages:o.c}:null;
+  setSeg('segTopo',state.topo);setSeg('segOrder',state.order);setSeg('segWave',state.wave);
+  setSeg('segOp',state.opamp);setSeg('segReal',state.real?'real':'ideal');
+  setSeg('segAxis',state.axisLog?'log':'lin');setSeg('segUnit',state.unitDb?'db':'v');
+  return true;
+}
+
+/* ================= presentation mode ================= */
+function jumpTo(sel){
+  const el=document.querySelector(sel);
+  if(!el)return;
+  const y=el.getBoundingClientRect().top+window.scrollY-64;
+  window.scrollTo({top:Math.max(0,y),behavior:'smooth'});
+}
+const DEMO=[
+  {t:'The bench',b:'Every control on this page is a rotary knob: drag it in a circle, roll the wheel, or focus it and use the arrow keys. There is not a single slider.',
+   run(){jumpTo('#bench');}},
+  {t:'Set the cutoff',b:'The cutoff knob now asks for 1.20 kHz. The page designs the parts, rounds them to standard values, and redraws the schematic - watch R1, R2, C1 and C2 settle.',
+   run(){KSET.fc(1200);KSET.q(0.707);state.order=2;setSeg('segOrder',2);update();jumpTo('#circuit');}},
+  {t:'The -3 dB point',b:'On the Bode plot the two dashed cyan lines mark where the response is 3 dB below the passband. At Q = 0.707 they land exactly on f0, which is what a Butterworth response means.',
+   run(){state.real=false;setSeg('segReal','ideal');update();jumpTo('#bode');}},
+  {t:'Raise Q and watch the peak',b:'Q = 5 pushes the response about 14 dB above the passband right at f0. That peak is what an active filter can do and a passive RC cannot.',
+   run(){KSET.q(5);update();jumpTo('#bode');}},
+  {t:'The real op-amp limit',b:'Same filter, now with 20 dB of gain on an LM741 and the generator at 60 kHz. The closed-loop bandwidth is only 100 kHz, so the with-limits curve falls away from the ideal one.',
+   run(){state.opamp='lm741';state.real=true;setSeg('segOp','lm741');setSeg('segReal','real');state.gainDb=20;state.freq=60000;update();jumpTo('#bode');}},
+  {t:'Passive versus active',b:'Two passive RC sections also give 40 dB per decade, but they load each other and lose 6 dB at the corner. The active stage keeps the slope, controls Q, and does not lose the signal.',
+   run(){jumpTo('#compare');}}
+];
+let demoAt=-1;
+function demoRender(){
+  const s=DEMO[demoAt];
+  if(!s)return;
+  $('demoStep').textContent=(demoAt+1)+' / '+DEMO.length;
+  $('demoTitle').textContent=s.t;
+  $('demoBody').textContent=s.b;
+  $('demoBack').disabled=demoAt===0;
+  $('demoNext').textContent=demoAt===DEMO.length-1?'Finish':'Next \u25B6';
+}
+function demoGo(i){
+  if(i<0||i>=DEMO.length)return;
+  demoAt=i;
+  DEMO[i].run();
+  demoRender();
+}
+function demoStart(){
+  $('demoBar').hidden=false;
+  demoGo(0);
+}
+function demoStop(){
+  $('demoBar').hidden=true;
+  demoAt=-1;
+}
+
 /* ================= init ================= */
 (function init(){
   document.body.insertAdjacentHTML('afterbegin',
@@ -2198,7 +2384,8 @@ function savePng(cv,name){
   buildQuiz();
   bindUI();
   $('quizScore').textContent='0 / '+SESSION.length;
-  const parts=location.hash.replace('#','').split('-');
+  const shared=applyShared();
+  const parts=shared?[]:location.hash.replace('#','').split('-');
   for(const t of parts){
     if(['sklp','skhp','mfbp','notch'].indexOf(t)>=0){state.topo=t;if(t==='mfbp'&&state.q<1)state.q=2;}
     if(t==='sq')state.wave='square';
