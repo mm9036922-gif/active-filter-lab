@@ -1800,14 +1800,14 @@ function drawCircuit(){
     s+=wire([[405,yMid+16],[391,yMid+16],[391,272],[620,272],[620,yMid]]);
     s+=dot(620,yMid);
     /* bootstrap divider: Vout -> R5 -> mid node, mid node -> R6 -> ground */
-    s+=wire([[620,yMid],[620,22],[44,22],[44,46]]);
-    s+=schR(44,72,'v','R5',fmtR(st.R5||0),'R5');
-    s+=wire([[44,98],[44,110]]);
-    s+=dot(44,110);
-    s+=wire([[44,110],[44,118],[112,118],[112,yMid],[205,yMid]]);
-    s+=wire([[44,110],[44,124]]);
-    s+=schR(44,150,'v','R6',fmtR(st.R6),'R6');
-    s+=schGnd(44,176);
+    s+=wire([[620,yMid],[620,22],[64,22],[64,46]]);
+    s+=schR(64,72,'v','R5',fmtR(st.R5||0),'R5');
+    s+=wire([[64,98],[64,110]]);
+    s+=dot(64,110);
+    s+=wire([[64,110],[64,118],[150,118],[150,yMid],[205,yMid]]);
+    s+=wire([[64,110],[64,124]]);
+    s+=schR(64,150,'v','R6',fmtR(st.R6),'R6');
+    s+=schGnd(64,176);
   }
   if(state.order===4&&(state.topo==='sklp'||state.topo==='skhp')){
     s+='<text class="tag" x="14" y="290">4th order: this stage is repeated. Stage 2 is identical except R4 = '+fmtR(D.stages[1].R4)+' (Q = '+D.stages[1].q.toFixed(3)+'), and stage 1 feeds stage 2.</text>';
