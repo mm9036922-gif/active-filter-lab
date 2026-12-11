@@ -4,7 +4,7 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Active Filter Lab | Op-Amp Filter Workbench with Rotary Knobs</title>
-<meta name="description" content="Electronic Circuits 3 project: an active op-amp filter workbench (Sallen-Key low-pass and high-pass, multiple-feedback band-pass, twin-T notch) with rotary knobs, live circuit values, oscilloscope, Bode plot, spectrum, design calculator and op-amp limits.">
+<meta name="description" content="Electronic Circuits 3 project: an active op-amp filter workbench (first-order active low-pass and high-pass, Sallen-Key low-pass and high-pass, multiple-feedback band-pass) with rotary knobs, live circuit values, oscilloscope, Bode plot, spectrum, design calculator and op-amp limits.">
 <style>
 :root{
   --bg:#080a0e; --panel:#12161c; --panel2:#0d1116; --line:#252c37; --line2:#333c4a;
@@ -78,6 +78,7 @@ code{font-family:var(--mono);font-size:.85em;background:#0b0f14;border:1px solid
 
 /* ---------- knob ---------- */
 .knob{position:relative;display:flex;flex-direction:column;align-items:center;gap:2px;user-select:none;-webkit-user-select:none;touch-action:none;outline:none;padding:2px 0 0;border-radius:12px}
+.knob.off{opacity:.32;filter:grayscale(1);pointer-events:none}
 .knob svg{width:84px;height:84px;display:block;overflow:visible;cursor:grab;filter:drop-shadow(0 6px 10px #0009)}
 .knob.drag svg{cursor:grabbing}
 .knob:focus-visible svg{filter:drop-shadow(0 0 8px #3ad6c480)}
@@ -271,7 +272,7 @@ footer{text-align:center;color:var(--dim);padding:26px 16px 90px;font-size:.82re
       <div class="m"><span>Academic Year</span><b style="color:#fcd34d">2026 / 2027</b></div>
     </div>
   </div>
-  <p class="sub">An op-amp filter workbench: Sallen-Key low-pass and high-pass, multiple-feedback band-pass and an active twin-T notch, tuned with real rotary knobs. Every reading on the page comes from the component values drawn on the schematic.</p>
+  <p class="sub">An op-amp filter workbench: first-order active low-pass and high-pass, Sallen-Key low-pass and high-pass, and a multiple-feedback band-pass, tuned with real rotary knobs. Every reading on the page comes from the component values drawn on the schematic.</p>
 </header>
 </div>
 
@@ -324,7 +325,8 @@ footer{text-align:center;color:var(--dim);padding:26px 16px 90px;font-size:.82re
         <button data-v="sklp" class="on">Sallen-Key LP</button>
         <button data-v="skhp">Sallen-Key HP</button>
         <button data-v="mfbp">MFB band-pass</button>
-        <button data-v="notch">Twin-T notch</button>
+        <button data-v="lp1">Active LP 1st</button>
+        <button data-v="hp1">Active HP 1st</button>
       </div>
       <div style="display:flex;gap:6px;margin-top:6px;align-items:center">
         <span class="lbl" style="margin:0">Order</span>
@@ -367,7 +369,7 @@ footer{text-align:center;color:var(--dim);padding:26px 16px 90px;font-size:.82re
       <p class="lbl" style="margin-top:10px">Presets</p>
       <div class="seg" id="segPreset" style="gap:4px">
         <button data-v="voice">Voice 3.4 kHz</button>
-        <button data-v="hum">50 Hz notch</button>
+        <button data-v="first">1st-order LP 1.6k</button>
         <button data-v="bp">1 kHz BP Q=10</button>
         <button data-v="sub">Subsonic HP 80 Hz</button>
       </div>
@@ -488,6 +490,7 @@ footer{text-align:center;color:var(--dim);padding:26px 16px 90px;font-size:.82re
     <thead><tr><th>Property</th><th>Passive RC (1st order)</th><th>Passive RC (2 stages)</th><th>Active Sallen-Key</th></tr></thead>
     <tbody>
       <tr><td>Roll-off</td><td>&minus;20 dB / decade</td><td>&minus;40 dB / decade</td><td>&minus;40 dB / decade</td></tr>
+      <tr><td>Attenuation at 0.5 f<sub>0</sub></td><td>&minus;0.97 dB</td><td>&minus;1.94 dB (buffered)</td><td>&minus;0.26 dB</td></tr>
       <tr><td>Gain at the cutoff</td><td>&minus;3.0 dB</td><td>&minus;6.0 dB buffered, &minus;9.5 dB loaded</td><td>+1.0 dB at Q = 0.707</td></tr>
       <tr><td>Highest Q possible</td><td>0.5 (one pole)</td><td>0.33</td><td>any value, set by K</td></tr>
       <tr><td>Signal gain</td><td>never above 1</td><td>never above 1</td><td>K = 3 &minus; 1/Q, then an output amp</td></tr>
@@ -496,7 +499,7 @@ footer{text-align:center;color:var(--dim);padding:26px 16px 90px;font-size:.82re
       <tr><td>Tuning</td><td>R and C move f and gain together</td><td>stages interact</td><td>f0 and Q set independently</td></tr>
     </tbody>
   </table></div>
-  <div class="warnbox">The passive two-stage column is the important one for the comparison: two RC sections do give &minus;40 dB / decade, but each stage loads the one before it, the cutoff drifts, and the loss at the corner doubles. Adding an op-amp removes the loading and lets Q go above 0.5, which is exactly what a filter with a flat passband or a sharp band-pass needs.</div>
+  <div class="warnbox">Read the two active columns together with the first row and the second: the first-order stage is the one that is <i>more</i> attenuated before the cutoff (&minus;0.97 dB at half f<sub>0</sub> against &minus;0.26 dB), and the second-order stage is the one that is steeper after it (&minus;40 against &minus;20 dB/decade). A higher order is not "more filtering everywhere"; it trades passband flatness for stopband slope. The passive two-stage column adds its own problem: two RC sections do give &minus;40 dB/decade, but each stage loads the one before it, the cutoff drifts, and the loss at the corner doubles.</div>
 </section>
 
 <!-- ============ 8. LAB QUESTIONS ============ -->
@@ -552,10 +555,23 @@ footer{text-align:center;color:var(--dim);padding:26px 16px 90px;font-size:.82re
   <div class="eq"><math display="block"><mrow><msub><mi>R</mi><mn>1</mn></msub><mo>=</mo><mfrac><mi>Q</mi><mrow><msub><mi>H</mi><mn>0</mn></msub><msub><mi>&omega;</mi><mn>0</mn></msub><mi>C</mi></mrow></mfrac><mo>,</mo><mspace width="1em"/><msub><mi>R</mi><mn>2</mn></msub><mo>=</mo><mfrac><mrow><mn>2</mn><mi>Q</mi></mrow><mrow><msub><mi>&omega;</mi><mn>0</mn></msub><mi>C</mi></mrow></mfrac><mo>,</mo><mspace width="1em"/><msub><mi>R</mi><mn>3</mn></msub><mo>=</mo><mfrac><mi>Q</mi><mrow><mo>(</mo><mn>2</mn><msup><mi>Q</mi><mn>2</mn></msup><mo>&minus;</mo><msub><mi>H</mi><mn>0</mn></msub><mo>)</mo><msub><mi>&omega;</mi><mn>0</mn></msub><mi>C</mi></mrow></mfrac></mrow></math></div>
   <p class="note">R<sub>3</sub> only exists while 2Q<sup>2</sup> &gt; H<sub>0</sub>. That is a real limit, not a display bug: a high-gain, low-Q multiple-feedback band-pass has no solution, so the page keeps H<sub>0</sub> = 1 and lets the output amplifier supply the gain. It also means Q must stay above 0.71 here, which the Q knob enforces when this topology is selected.</p>
 
-  <h4 style="margin:18px 0 6px">6. Twin-T notch</h4>
-  <p class="note">The twin-T is a null network: at f<sub>0</sub> the two branches cancel and the output is zero. Its own Q is only 0.25, so the active version feeds a fraction k of the output back to the mid-point of the network, which multiplies Q without moving f<sub>0</sub>:</p>
-  <div class="eq"><math display="block"><mrow><msub><mi>f</mi><mn>0</mn></msub><mo>=</mo><mfrac><mn>1</mn><mrow><mn>2</mn><mi>&pi;</mi><mi>R</mi><mi>C</mi></mrow></mfrac><mo>,</mo><mspace width="1.2em"/><mi>Q</mi><mo>=</mo><mfrac><mn>1</mn><mrow><mn>4</mn><mo>(</mo><mn>1</mn><mo>&minus;</mo><mi>k</mi><mo>)</mo></mrow></mfrac><mspace width="1em"/><mo>&rArr;</mo><mspace width="1em"/><mi>k</mi><mo>=</mo><mn>1</mn><mo>&minus;</mo><mfrac><mn>1</mn><mrow><mn>4</mn><mi>Q</mi></mrow></mfrac></mrow></math></div>
-  <p class="note">The null is only as deep as the parts are matched: a 1 % error in one capacitor lifts the bottom of the notch to roughly &minus;40 dB. The page draws the ideal null and says so.</p>
+  <h4 style="margin:18px 0 6px">6. First-order active stages, and what the order really changes</h4>
+  <p class="note">The two first-order stages are the ones on the Multisim sheets. The low-pass puts a resistor in series into the + input and a capacitor from that node to ground; the high-pass swaps them, a capacitor in series and a resistor to ground. Both feed the same non-inverting op-amp with a feedback divider, so the gain is K = 1 + R<sub>2</sub>/R<sub>3</sub> and there is one pole:</p>
+  <div class="eq"><math display="block"><mrow><msub><mi>H</mi><mtext>LP</mtext></msub><mo>=</mo><mfrac><mi>K</mi><mrow><mn>1</mn><mo>+</mo><mi>j</mi><mi>u</mi></mrow></mfrac><mo>,</mo><mspace width="1em"/><msub><mi>H</mi><mtext>HP</mtext></msub><mo>=</mo><mfrac><mi>K</mi><mrow><mn>1</mn><mo>+</mo><mfrac><mn>1</mn><mrow><mi>j</mi><mi>u</mi></mrow></mfrac></mrow></mfrac><mo>,</mo><mspace width="1em"/><msub><mi>f</mi><mn>0</mn></msub><mo>=</mo><mfrac><mn>1</mn><mrow><mn>2</mn><mi>&pi;</mi><msub><mi>R</mi><mn>1</mn></msub><msub><mi>C</mi><mn>1</mn></msub></mrow></mfrac><mo>=</mo><mfrac><mn>1</mn><mrow><mn>2</mn><mi>&pi;</mi><msub><mi>R</mi><mn>4</mn></msub><msub><mi>C</mi><mn>2</mn></msub></mrow></mfrac></mrow></math></div>
+  <p class="note"><b>This is the difference between the first-order and the second-order stage, and it is not "the higher order filters harder".</b> The order sets the <i>slope after</i> f<sub>0</sub>: one pole gives &minus;20 dB/decade, two poles give &minus;40. Before f<sub>0</sub> the order works the other way round. A second-order Butterworth response is <i>flatter</i> in the passband, so at the same f<sub>0</sub> the first-order filter is already further down:</p>
+  <div class="tblwrap"><table>
+    <thead><tr><th>Frequency</th><th>1st order</th><th>2nd order, Butterworth (Q = 0.707)</th></tr></thead>
+    <tbody>
+      <tr><td>0.10 f<sub>0</sub></td><td>&minus;0.04 dB</td><td>&minus;0.00 dB</td></tr>
+      <tr><td>0.25 f<sub>0</sub></td><td>&minus;0.26 dB</td><td>&minus;0.02 dB</td></tr>
+      <tr><td>0.50 f<sub>0</sub></td><td>&minus;0.97 dB</td><td>&minus;0.26 dB</td></tr>
+      <tr><td>f<sub>0</sub></td><td>&minus;3.01 dB</td><td>&minus;3.01 dB</td></tr>
+      <tr><td>2 f<sub>0</sub></td><td>&minus;6.99 dB</td><td>&minus;12.30 dB</td></tr>
+      <tr><td>10 f<sub>0</sub></td><td>&minus;20.04 dB</td><td>&minus;40.00 dB</td></tr>
+    </tbody>
+  </table></div>
+  <p class="note">Both columns meet at f<sub>0</sub> (that is what the &minus;3 dB point means), the first order is 0.7 dB further down at half the cutoff, and from there on the second order pulls ahead at twice the slope. So: <b>the order buys a steeper stopband and a flatter passband, not more attenuation everywhere.</b> The Bode plot above draws exactly these two shapes when you switch between the first-order and the Sallen-Key topologies at the same cutoff, and the roll-off readout under the plot measures the slope one decade into the stopband.</p>
+  <p class="note">The phase tells the same story with one number: a single pole moves the phase by 90&deg; in total, from 0&deg; to &minus;90&deg; for the low-pass (and +90&deg; to 0&deg; for the high-pass), while the second-order stages swing 180&deg;. Nothing here needs a Q value, which is why the Q knob is parked on these two topologies.</p>
 
   <h4 style="margin:18px 0 6px">7. Choosing real components</h4>
   <p class="note">The knobs give f<sub>0</sub> and Q. The page then picks C from the E6 series so that R lands near 10 k&Omega; (a value where the op-amp bias current and stray capacitance both stay small), rounds R to E24, and recomputes the frequency and Q from the rounded values. The error column is that difference, and it is the honest answer to "what will the board really do".</p>
@@ -596,7 +612,7 @@ footer{text-align:center;color:var(--dim);padding:26px 16px 90px;font-size:.82re
     <li><b>Cutoff.</b> Sweep the generator until the output is 3 dB below its low-frequency value (or 90&deg; out of phase) and compare with the design sheet.</li>
     <li><b>Q.</b> Q is the ratio of the gain at f<sub>0</sub> to the gain in the passband, so Q = |H(f<sub>0</sub>)|/K. For the band-pass, Q = f<sub>0</sub> divided by the &minus;3 dB bandwidth.</li>
     <li><b>Slope.</b> Read the magnitude one decade above and below f<sub>0</sub>: &minus;40 dB/decade means second order, &minus;80 means fourth.</li>
-    <li><b>Phase.</b> At f<sub>0</sub> the phase must be &minus;90&deg; for the low-pass, +90&deg; for the high-pass, 0&deg; for the band-pass and a full 180&deg; jump for the notch.</li>
+    <li><b>Phase.</b> At f<sub>0</sub> the phase is &minus;45&deg; for a first-order low-pass and +45&deg; for a first-order high-pass, &minus;90&deg; and +90&deg; for the second-order versions, and 0&deg; for the band-pass.</li>
     <li><b>Op-amp limits.</b> Raise the frequency until the output falls short of the design and compare with f<sub>T</sub>/K; raise the amplitude until the tops flatten and compare with SR/(2&pi;f).</li>
   </ul>
 </section>
@@ -680,7 +696,8 @@ const state={
   comps:null
 };
 
-const TOPO_NAME={sklp:'Sallen-Key low-pass',skhp:'Sallen-Key high-pass',mfbp:'MFB band-pass',notch:'Twin-T notch'};
+const TOPO_NAME={sklp:'Sallen-Key low-pass',skhp:'Sallen-Key high-pass',mfbp:'MFB band-pass',lp1:'Active low-pass, 1st order',hp1:'Active high-pass, 1st order'};
+const FIRST_ORDER=t=>t==='lp1'||t==='hp1';
 
 /* ================= knob widget ================= */
 const KSPEC={
@@ -755,6 +772,14 @@ class Knob{
   }
   sync(){
     const v=KGET[this.key]();
+    const parked=(this.key==='q'&&FIRST_ORDER(state.topo));
+    this.el.classList.toggle('off',parked);
+    if(parked){
+      this.el.querySelector('.kv').textContent='n/a';
+      this.el.querySelector('.kl').textContent='Quality factor Q (not used)';
+      return;
+    }
+    this.el.querySelector('.kl').textContent=this.el.dataset.label||'';
     this.frac=this.fracOf(v);
     this.render(v);
   }
@@ -769,6 +794,7 @@ class Knob{
     this.svg.setAttribute('aria-valuetext',s.fmt(v));
   }
   commit(v){
+    if(this.key==='q'&&FIRST_ORDER(state.topo))return;
     v=clamp(v,this.spec.min,this.spec.max);
     this.frac=this.fracOf(v);
     this.render(v);
@@ -908,6 +934,20 @@ function skStage(type,fc,q){
   return {type:type,f0:f0,q:qAct,k:kAct,C:C,R:R,R1:R,R2:R,C1:C,C2:C,R3:R3,R4:R4,
     ideal:{C:cIdeal,R:rIdeal,R3:1e4,R4:r4Ideal,k:kIdeal,f0:fc,q:q}};
 }
+function foStage(topo,fc){
+  const Rg=1e4,Rf=1e4;                 /* divider 1 + Rf/Rg = 2 */
+  const K=1+Rf/Rg;
+  const raw=1/(TAU*fc*Rg);
+  const C=snap(raw,E6,1e-12,1e-2)||raw;
+  if(topo==='lp1'){
+    const f0=1/(TAU*Rg*C);
+    return {type:'lp1',f0:f0,q:null,k:K,order:1,R1:Rg,C1:C,R2:Rf,R3:Rg,
+      ideal:{R1:Rg,C1:1/(TAU*fc*Rg),R2:Rf,R3:Rg,f0:fc,q:null}};
+  }
+  const f0=1/(TAU*Rg*C);
+  return {type:'hp1',f0:f0,q:null,k:K,order:1,C2:C,R4:Rg,R5:Rf,R6:Rg,
+    ideal:{C2:1/(TAU*fc*Rg),R4:Rg,R5:Rf,R6:Rg,f0:fc,q:null}};
+}
 function mfbStage(fc,q){
   const w0=TAU*fc,H0=1;
   const cIdeal=1/(w0*1e4);
@@ -953,11 +993,23 @@ function notchStage(fc,q){
    from those parts. Editing a printed value goes through here, so the plots, the
    readouts and the knobs all come from the same numbers as the schematic. */
 function compSnap(st){
+  if(st.type==='lp1')return {type:'lp1',R1:st.R1,C1:st.C1,R2:st.R2,R3:st.R3};
+  if(st.type==='hp1')return {type:'hp1',C2:st.C2,R4:st.R4,R5:st.R5,R6:st.R6};
   if(st.type==='lp'||st.type==='hp')return {type:st.type,R1:st.R1,R2:st.R2,C1:st.C1,C2:st.C2,R3:st.R3,R4:st.R4};
   if(st.type==='bp')return {type:'bp',R1:st.R1,R2:st.R2,R3:st.R3,C1:st.C1,C2:st.C2};
   return {type:'notch',R1:st.R1,C1:st.C1,R5:st.R5,R6:st.R6};
 }
 function stageFromComps(c){
+  if(c.type==='lp1'){
+    const f0=1/(TAU*c.R1*c.C1),K=1+c.R2/c.R3;
+    return {type:'lp1',f0:f0,q:null,k:K,order:1,R1:c.R1,C1:c.C1,R2:c.R2,R3:c.R3,
+      ideal:{R1:c.R1,C1:c.C1,R2:c.R2,R3:c.R3,f0:f0,q:null}};
+  }
+  if(c.type==='hp1'){
+    const f0=1/(TAU*c.R4*c.C2),K=1+c.R5/c.R6;
+    return {type:'hp1',f0:f0,q:null,k:K,order:1,C2:c.C2,R4:c.R4,R5:c.R5,R6:c.R6,
+      ideal:{C2:c.C2,R4:c.R4,R5:c.R5,R6:c.R6,f0:f0,q:null}};
+  }
   if(c.type==='lp'||c.type==='hp'){
     const K=1+(c.R4||0)/c.R3;
     const w0=1/Math.sqrt(c.R1*c.R2*c.C1*c.C2);
@@ -1000,13 +1052,15 @@ function design(){
     if(!(d.stages[0].f0>0)||!isFinite(d.stages[0].f0)){state.comps=null;return design();}
     /* the knobs follow the parts that are actually in the circuit */
     state.fc=clamp(d.stages[0].f0,0.1,1e7);
-    if(state.order===2&&isFinite(d.stages[0].q))state.q=clamp(d.stages[0].q,1e-4,1e4);
+    if(state.order===2&&typeof d.stages[0].q==='number'&&isFinite(d.stages[0].q))state.q=clamp(d.stages[0].q,1e-4,1e4);
   }else if(state.topo==='sklp'||state.topo==='skhp'){
     const type=state.topo==='sklp'?'lp':'hp';
     const qs=state.order===4?[0.5412,1.3066]:[q];
     qs.forEach((qq,i)=>{d.stages.push(skStage(type,fc,qq));});
   }else if(state.topo==='mfbp'){
     d.stages.push(mfbStage(fc,Math.max(q,0.72)));
+  }else if(state.topo==='lp1'||state.topo==='hp1'){
+    d.stages.push(foStage(state.topo,fc));
   }else{
     d.stages.push(notchStage(fc,q));
   }
@@ -1028,6 +1082,17 @@ let D=design();
 /* ================= transfer function ================= */
 function stageH(st,f,real){
   const u=f/st.f0;
+  if(st.type==='lp1'||st.type==='hp1'){
+    const dd=1+u*u;
+    let re=st.type==='lp1'?st.k/dd:st.k*u*u/dd;
+    let im=st.type==='lp1'?-st.k*u/dd:st.k*u/dd;
+    if(real&&isFinite(OPS[state.opamp].ft)){
+      const kk=Math.max(Math.abs(st.k),1);
+      const t=f/(OPS[state.opamp].ft/kk),q2=1+t*t;
+      const r2=(re+im*t)/q2,i2=(im-re*t)/q2;re=r2;im=i2;
+    }
+    return {re:re,im:im};
+  }
   const dr=1-u*u,di=u/st.q;
   const den=dr*dr+di*di;
   let nr=0,ni=0;
@@ -1221,6 +1286,17 @@ function drawScope(){
 /* ================= transfer function with a given design ================= */
 function stageHd(st,f,real){
   const u=f/st.f0;
+  if(st.type==='lp1'||st.type==='hp1'){
+    const dd=1+u*u;
+    let re=st.type==='lp1'?st.k/dd:st.k*u*u/dd;
+    let im=st.type==='lp1'?-st.k*u/dd:st.k*u/dd;
+    if(real&&isFinite(D.op.ft)){
+      const kk=Math.max(Math.abs(st.k),1);
+      const t=f/(D.op.ft/kk),q2=1+t*t;
+      const r2=(re+im*t)/q2,i2=(im-re*t)/q2;re=r2;im=i2;
+    }
+    return {re:re,im:im};
+  }
   const dr=1-u*u,di=u/st.q;
   const den=dr*dr+di*di;
   let nr=0,ni=0;
@@ -1251,6 +1327,14 @@ function Heval(d,f,real){
   return {re:r2,im:i2,mag:Math.hypot(r2,i2),ph:Math.atan2(i2,r2)*180/Math.PI};
 }
 function perturbStage(st,p){
+  if(st.type==='lp1'){
+    const R=st.R1*p[0],C=st.C1*p[1],K=1+(st.R2*p[2])/(st.R3*p[3]);
+    return {type:'lp1',f0:1/(TAU*R*C),q:null,k:K};
+  }
+  if(st.type==='hp1'){
+    const R=st.R4*p[0],C=st.C2*p[1],K=1+(st.R5*p[2])/(st.R6*p[3]);
+    return {type:'hp1',f0:1/(TAU*R*C),q:null,k:K};
+  }
   if(st.type==='lp'||st.type==='hp'){
     const R1=st.R*p[0],R2=st.R*p[1],C1=st.C*p[2],C2=st.C*p[3];
     const K=1+((st.R4||0)/st.R3)*p[4];
@@ -1599,10 +1683,6 @@ function compNeighbours(kind,v){
   return out;
 }
 function compStore(field){
-  if(state.topo==='notch'){
-    if(field==='R1'||field==='R2'||field==='R3')return 'R1';
-    if(field==='C1'||field==='C2'||field==='C3')return 'C1';
-  }
   if(state.topo==='mfbp'&&(field==='C1'||field==='C2'))return 'C1';
   return field;
 }
@@ -1726,8 +1806,8 @@ function drawCircuit(){
   let s='<svg viewBox="0 0 760 300" xmlns="http://www.w3.org/2000/svg" style="display:block">';
   s+='<style>.sch text{font-family:ui-monospace,Menlo,monospace}.w{stroke:#a9b7c9;stroke-width:1.8;fill:none;stroke-linecap:round;stroke-linejoin:round}.dot{fill:#a9b7c9}.rl{fill:#7d8b9e;font-size:11px}.rv{fill:#e9eef6;font-size:11.5px;font-weight:700}.term{fill:#ffd257;font-size:12px;font-weight:700}.outl{fill:#3ad6c4;font-size:12px;font-weight:700}.amp{fill:#161d27;stroke:#9d8cff;stroke-width:1.8}.sign{fill:#9d8cff;font-size:15px;font-weight:700}.gnd{stroke:#6b7889;stroke-width:1.6;fill:none}.tag{fill:#5d6675;font-size:10px;letter-spacing:.08em}</style>';
   s+='<g class="sch">';
-  s+='<circle cx="14" cy="'+y0+'" r="4" fill="#ffd257"/><text class="term" x="24" y="'+((state.topo==='notch')?y0-22:y0-9)+'">Vin</text>';
-  if(state.topo!=='notch')s+='<line class="w" x1="18" y1="'+y0+'" x2="64" y2="'+y0+'"/>';
+  s+='<circle cx="14" cy="'+y0+'" r="4" fill="#ffd257"/><text class="term" x="24" y="'+(y0-9)+'">Vin</text>';
+  s+='<line class="w" x1="18" y1="'+y0+'" x2="64" y2="'+y0+'"/>';
 
   if(state.topo==='sklp'||state.topo==='skhp'){
     const e1=state.topo==='sklp'?schR(90,y0,'h','R1',fmtR(st.R1),'R1'):schC(90,y0,'h','C1',fmtC(st.C1),'C1');
@@ -1770,50 +1850,21 @@ function drawCircuit(){
     s+=dot(470,y0);
     s+='<text class="tag" x="112" y="252">inverting input</text>';
   } else {
-    const yT=56,yB=206,yMid=131;
-    /* twin-T: input bus on the left feeds R1 (top) and C1 (bottom); the two
-       centre taps meet at the mid node, which the R5/R6 divider bootstraps */
-    s+='<line class="w" x1="18" y1="'+yT+'" x2="18" y2="'+yB+'"/>';
-    s+=wire([[18,yT],[164,yT]]);
-    s+=schR(190,yT,'h','R1',fmtR(st.R1),'R1');
-    s+=wire([[216,yT],[274,yT]]);
-    s+=dot(245,yT);
-    s+=schR(300,yT,'h','R2',fmtR(st.R2),'R2');
-    s+=wire([[326,yT],[341,yT]]);
-    s+=wire([[18,yB],[164,yB]]);
-    s+=schC(190,yB,'h','C1',fmtC(st.C1),'C1');
-    s+=wire([[216,yB],[274,yB]]);
-    s+=dot(245,yB);
-    s+=schC(300,yB,'h','C2',fmtC(st.C2),'C2');
-    s+=wire([[326,yB],[341,yB]]);
-    /* the shunt pair between the two taps */
-    s+=wire([[245,yT],[245,74]]);
-    s+=schR(245,100,'v','R3',fmtR(st.R3),'R3','l');
-    s+=wire([[245,126],[245,yMid]]);
-    s+=wire([[245,yB],[245,192]]);
-    s+=schC(245,166,'v','C3',fmtC(st.C3),'C3','l');
-    s+=wire([[245,140],[245,yMid]]);
-    s+=dot(245,yMid);
-    s+='<text class="tag" x="258" y="'+(yMid+4)+'">twin-T node</text>';
-    /* right tie into the non-inverting input */
-    s+=wire([[341,yT],[341,yB]]);
-    s+=dot(341,yMid);
-    s+=wire([[341,yMid],[385,yMid],[385,yMid-16],[405,yMid-16]]);
-    s+=schOpAmp(405,yMid,false);
-    s+=wire([[483,yMid],[700,yMid]]);
-    s+='<circle cx="704" cy="'+yMid+'" r="4" fill="#3ad6c4"/><text class="outl" x="640" y="'+(yMid-9)+'">Vout</text>';
-    /* unity-gain follower return */
-    s+=wire([[405,yMid+16],[391,yMid+16],[391,272],[620,272],[620,yMid]]);
-    s+=dot(620,yMid);
-    /* bootstrap divider: Vout -> R5 -> mid node, mid node -> R6 -> ground */
-    s+=wire([[620,yMid],[620,22],[72,22],[72,46]]);
-    s+=schR(72,72,'v','R5',fmtR(st.R5||0),'R5');
-    s+=wire([[72,98],[72,110]]);
-    s+=dot(72,110);
-    s+=wire([[72,110],[72,118],[170,118],[170,yMid],[245,yMid]]);
-    s+=wire([[72,110],[72,124]]);
-    s+=schR(72,150,'v','R6',fmtR(st.R6),'R6');
-    s+=schGnd(72,176);
+    const isLP=state.topo==='lp1';
+    s+=(isLP?schR(90,y0,'h','R1',fmtR(st.R1),'R1'):schC(90,y0,'h','C2',fmtC(st.C2),'C2'));
+    s+=wire([[116,y0],[330,y0],[330,y0-16],[350,y0-16]]);
+    s+=dot(150,y0);
+    s+=wire([[150,y0],[150,152]]);
+    s+=(isLP?schC(150,178,'v','C1',fmtC(st.C1),'C1','l'):schR(150,178,'v','R4',fmtR(st.R4),'R4','l'));
+    s+=schGnd(150,204);
+    s+=schOpAmp(350,y0,false);
+    s+=wire([[428,y0],[700,y0]]);
+    s+='<circle cx="704" cy="'+y0+'" r="4" fill="#3ad6c4"/><text class="outl" x="640" y="'+(y0-9)+'">Vout</text>';
+    s+=wire([[350,y0+16],[335,y0+16],[335,196],[470,196]]);
+    s+=(isLP?schR(470,152,'v','R2',fmtR(st.R2),'R2'):schR(470,152,'v','R5',fmtR(st.R5),'R5'));
+    s+=dot(470,196);
+    s+=(isLP?schR(470,224,'v','R3',fmtR(st.R3),'R3'):schR(470,224,'v','R6',fmtR(st.R6),'R6'));
+    s+=schGnd(470,250);
   }
   if(state.order===4&&(state.topo==='sklp'||state.topo==='skhp')){
     s+='<text class="tag" x="14" y="290">4th order: this stage is repeated. Stage 2 is identical except R4 = '+fmtR(D.stages[1].R4)+' (Q = '+D.stages[1].q.toFixed(3)+'), and stage 1 feeds stage 2.</text>';
@@ -1836,10 +1887,10 @@ function updateReadouts(){
   $('roGain').textContent=fmtDb(20*Math.log10(Math.max(h.mag,1e-12)));
   $('roPhase').textContent=fmtDeg(h.ph);
   $('roVpk').textContent=fmtV(SIM?maxAbs(SIM.yout,SIM.off,SIM.n):0);
-  $('roQ').textContent=st0().q.toFixed(3);
+  $('roQ').textContent=(typeof st0().q==='number'&&isFinite(st0().q))?st0().q.toFixed(3):'n/a';
   $('roF0').textContent=fmtF(st0().f0);
   $('roK').textContent=st0().k.toFixed(3);
-  $('modeTxt').textContent=TOPO_NAME[state.topo].replace('Sallen-Key ','SK ').replace('Twin-T ','T-T ');
+  $('modeTxt').textContent=TOPO_NAME[state.topo].replace('Sallen-Key ','SK ').replace('Active ','A-');
   setLed('ledClip',SIM&&SIM.clipHit,'on');
   setLed('ledSlew',SIM&&SIM.slewHit,'on');
   setLed('ledGain',isFinite(D.op.ft)&&D.op.ft/Math.max(D.gainTot,1)<state.freq*2,'on');
@@ -1863,18 +1914,20 @@ function updateTable(){
       push(lab,'R2',1/(TAU*st.f0*st.C2),st.R2,fmtR,'sets f0 with C2');
       push(lab,'R3',st.R3,st.R3,fmtR,'gain divider, reference value');
       push(lab,'R4',st.R3*(st.ideal.k-1),st.R4,fmtR,'sets K = 3 − 1/Q');
+    }else if(st.type==='lp1'||st.type==='hp1'){
+      const isLP=st.type==='lp1';
+      push(lab,isLP?'R1':'R4',1/(TAU*st.f0*(isLP?st.C1:st.C2)),isLP?st.R1:st.R4,fmtR,'sets f0 with the capacitor');
+      push(lab,isLP?'C1':'C2',1/(TAU*st.f0*(isLP?st.R1:st.R4)),isLP?st.C1:st.C2,fmtC,'sets f0 with the resistor');
+      push(lab,isLP?'R2':'R5',isLP?st.R2:st.R5,isLP?st.R2:st.R5,fmtR,'feedback resistor, sets K');
+      push(lab,isLP?'R3':'R6',isLP?st.R3:st.R6,isLP?st.R3:st.R6,fmtR,'ground leg, K = 1 + R2/R3');
     }else if(st.type==='bp'){
       push(lab,'C1 = C2',(1/(TAU*st.f0))*Math.sqrt((st.R1+st.R3)/(st.R1*st.R2*st.R3)),st.C1,fmtC,'sets f0 with R');
       push(lab,'R1',st.ideal.R1,st.R1,fmtR,'sets H0 and Q');
       push(lab,'R2',st.ideal.R2,st.R2,fmtR,'feedback, sets f0 and Q');
       push(lab,'R3',st.ideal.R3,st.R3,fmtR,'sets Q, needs 2Q² > H0');
     }else{
-      push(lab,'C1 = C2',1/(TAU*st.f0*st.R1),st.C1,fmtC,'twin-T branch');
-      push(lab,'C3',2/(TAU*st.f0*st.R1),st.C3,fmtC,'double capacitor');
-      push(lab,'R1 = R2',1/(TAU*st.f0*st.C1),st.R1,fmtR,'twin-T branch');
-      push(lab,'R3',1/(TAU*st.f0*st.C1)/2,st.R3,fmtR,'half resistor');
-      push(lab,'R5',st.ideal.R5,st.R5,fmtR,'bootstrap divider, sets Q');
-      push(lab,'R6',st.R6,st.R6,fmtR,'bootstrap divider');
+      push(lab,'R1',st.ideal.R1,st.R1,fmtR,'stage resistor');
+      push(lab,'C1',st.ideal.C1,st.C1,fmtC,'stage capacitor');
     }
   });
   push('Output','Rg',D.Rg,D.Rg,fmtR,'non-inverting input leg');
@@ -1884,7 +1937,7 @@ function updateTable(){
   const c=CORN;
   const stats=[
     ['f0 actual',fmtF(st0().f0)+' ('+((st0().f0/state.fc-1)*100>=0?'+':'')+((st0().f0/state.fc-1)*100).toFixed(2)+' %)'],
-    ['Q actual',st0().q.toFixed(3)+' ('+((st0().q/st0().ideal.q-1)*100>=0?'+':'')+((st0().q/st0().ideal.q-1)*100).toFixed(2)+' %)'],
+    ['Q actual',(typeof st0().q==='number'&&isFinite(st0().q))?(st0().q.toFixed(3)+' ('+((st0().q/st0().ideal.q-1)*100>=0?'+':'')+((st0().q/st0().ideal.q-1)*100).toFixed(2)+' %)'):'none (first order)'],
     ['stage gain K',st0().k.toFixed(3)],
     ['output amp Av','×'+D.av.toFixed(2)],
     ['total gain','×'+D.gainTot.toFixed(2)+' ('+fmtDb(20*Math.log10(D.gainTot))+')'],
@@ -1940,13 +1993,13 @@ const QUESTIONS=[
   {q:"A band-pass is tuned to 1 kHz with Q = 10. What is its 3 dB bandwidth?",o:["100 Hz", "10 Hz", "1 kHz", "10 kHz"],a:0,why:"Bandwidth is f0 divided by Q, so 1000 divided by 10 gives 100 Hz. Turning the Q knob up narrows the band around the same centre frequency."},
   {q:"A band-pass at 1 kHz has a measured 3 dB bandwidth of 250 Hz. What is Q?",o:["4", "0.25", "250", "4000"],a:0,why:"Q is f0 divided by the bandwidth, so 1000/250 = 4. This is the measurement route on the bench and it needs no knowledge of the component values."},
   {q:"What does the band-pass response look like one decade away from f0?",o:["It falls at 20 dB per decade on both sides", "It falls at 40 dB per decade on both sides", "It stays flat", "It rises on one side only"],a:0,why:"A second-order band-pass has a single pole of slope on each side of the peak, so both skirts fall at 20 dB per decade. Only the peak region is shaped by Q."},
-  {q:"What is the Q of a passive twin-T network, with no feedback?",o:["0.25", "0.5", "0.707", "1"],a:0,why:"The passive twin-T is heavily damped, so its null is wide. That is why the active version feeds a fraction of the output back to sharpen it."},
-  {q:"How does the bootstrap fraction k set the Q of the active twin-T?",o:["Q = 1/(4(1 - k))", "Q = 4(1 - k)", "Q = k/4", "Q = 1/(2 - k)"],a:0,why:"Feeding k times the output back to the mid node multiplies the Q by 1/(1 - k). At k = 0 the Q is 0.25, and as k approaches 1 the null becomes arbitrarily sharp."},
-  {q:"What k gives Q = 10 in the active twin-T?",o:["About 0.975", "About 0.9", "About 0.4", "About 0.25"],a:0,why:"Rearranging gives k = 1 - 1/(4Q) = 1 - 1/40 = 0.975. That is a very large feedback fraction, which is why the notch is sensitive to component matching."},
-  {q:"What happens to f0 when you increase the bootstrap fraction k in the twin-T?",o:["Nothing, f0 stays at 1/(2 pi R C)", "f0 falls", "f0 rises", "f0 becomes undefined"],a:0,why:"The feedback changes only the damping, not the frequency at which the two branches cancel. That is what makes the notch usable at 50 Hz with a narrow width."},
-  {q:"A twin-T notch is built from 1 percent parts. Roughly how deep is the null in practice?",o:["About minus 40 dB", "About minus 100 dB", "About minus 3 dB", "It stays infinitely deep"],a:0,why:"The depth is set by how well the branches cancel, and a 1 percent error in one capacitor leaves a residual of roughly 1 percent, which is about 40 dB down. The page draws the ideal null and says so."},
-  {q:"What is the phase behaviour of a notch at f0?",o:["It jumps by 180 degrees", "It passes through zero", "It stays at minus 90 degrees", "It jumps by 90 degrees"],a:0,why:"Below the null the output follows the input, above it the output is inverted, so the phase swings through 180 degrees across a very narrow band."},
-  {q:"What does increasing the bootstrap in a twin-T do to the width of the notch?",o:["It narrows the notch without moving f0", "It widens the notch", "It moves f0 upward", "It removes the notch"],a:0,why:"Higher Q means a narrower stop band, which is exactly what you want for removing 50 Hz hum while leaving speech untouched."},
+{q:"What is the roll-off of a first-order active low-pass?",o:["Minus 20 dB per decade", "Minus 40 dB per decade", "Minus 10 dB per decade", "Minus 6 dB per decade"],a:0,why:"One pole gives 20 dB per decade, which is 6 dB per octave. Read it one decade into the stopband on the Bode plot, or look at the roll-off cell under the plot."},
+{q:"At half the cutoff frequency, which stage is further down: the first-order one or the second-order Butterworth at the same f0?",o:["The first-order stage, by about 0.7 dB", "The second-order one, by about 0.7 dB", "They are identical", "The second-order one, by 3 dB"],a:0,why:"The first-order response is 0.97 dB down at 0.5 f0 and the Butterworth is 0.26 dB down. The higher order is flatter before the cutoff and steeper after it, not more attenuated everywhere."},
+{q:"What sets f0 in the first-order active low-pass?",o:["R1 and C1, f0 = 1/(2 pi R1 C1)", "The feedback divider R2 and R3", "The op-amp gain-bandwidth product", "The supply voltage"],a:0,why:"The series resistor and the capacitor to ground form the single pole, so their product sets f0. R2 and R3 only set the gain K = 1 + R2/R3."},
+{q:"The non-inverting stage has R2 = R3 = 10 k. What is its gain?",o:["2, which is 6 dB", "1, which is 0 dB", "10, which is 20 dB", "0.5, which is minus 6 dB"],a:0,why:"K = 1 + R2/R3 = 1 + 1 = 2. That is the same 6 dB the page shows as the flat part of the Bode plot for this topology."},
+{q:"What is the phase of a first-order low-pass exactly at f0?",o:["Minus 45 degrees", "Minus 90 degrees", "Zero", "Minus 180 degrees"],a:0,why:"One pole moves the phase by 90 degrees in total, and f0 is the geometric middle, so it sits at half of that: minus 45 degrees. The second-order stage reaches minus 90 at f0."},
+{q:"Why is the Q knob parked when a first-order topology is selected?",o:["A single pole has no Q; the shape is fixed by the one pole", "Because Q would be too large to draw", "Because the op-amp cannot supply it", "Because the page only models Q for band-pass filters"],a:0,why:"Q describes the peaking of a two-pole response. With one pole there is nothing to peak: the response is 1/(1+ju) and the only free choices are f0 and the gain."},
+  {q:"Two filters have the same f0. One is first order, one is second order Butterworth. Which one is 3 dB down at f0?",o:["Both of them", "Only the first-order one", "Only the second-order one", "Neither"],a:0,why:"f0 is defined as the minus 3 dB point for both shapes, so the two curves cross exactly there. They differ before f0 (first order lower) and after f0 (second order falling twice as fast)."},
   {q:"Two identical Sallen-Key sections with Q = 0.707 are cascaded at the same f0. What is the result?",o:["A response that peaks and then falls faster than a Butterworth", "An exact fourth-order Butterworth", "A second-order response", "A response with 20 dB per decade roll-off"],a:0,why:"The two 3 dB points add to 6 dB at f0 and the pair peaks before rolling off, so it is not maximally flat. Butterworth needs the two different Q values."},
   {q:"What is the passband gain of each Sallen-Key section in a fourth-order Butterworth built at Q = 0.541 and Q = 1.307?",o:["About 1.15 and about 2.23", "About 1.59 and 1.59", "About 0.54 and 1.31", "About 3.0 and 3.0"],a:0,why:"K = 3 - 1/Q gives 1.152 for the low-Q section and 2.235 for the high-Q one. Their product is the overall passband gain of the cascade."},
   {q:"What is the combined passband gain of that fourth-order Butterworth pair?",o:["About 2.57, which is about 8.2 dB", "About 1.0, or 0 dB", "About 4.6, or 13 dB", "About 1.59, or 4 dB"],a:0,why:"Multiplying the two stage gains gives 1.152 times 2.235, about 2.57, which is 8.2 dB. Cascading always multiplies the gains."},
@@ -1987,7 +2040,7 @@ const QUESTIONS=[
   {q:"A square wave's harmonics fall in which pattern?",o:["Odd harmonics only, falling as 1/n", "All harmonics, falling as 1/n", "Odd harmonics, falling as 1/n squared", "Even harmonics only"],a:0,why:"The square wave has half-wave symmetry, so even harmonics cancel. The amplitude of the n-th odd harmonic is proportional to 1/n."},
   {q:"A triangle wave's harmonics fall faster than a square wave's. By what pattern?",o:["As 1/n squared", "As 1/n", "As 1/n cubed", "They do not fall"],a:0,why:"The triangle is the integral of a square, which divides each harmonic by n again. That is why a triangle sounds softer than a square."},
   {q:"You pass a square wave through a low-pass filter. What does the spectrum show?",o:["The high harmonics fall away, so the edges of the waveform round off", "All harmonics drop equally", "Only the fundamental survives instantly", "New harmonics appear"],a:0,why:"The filter multiplies each line by its magnitude response, so the higher lines are attenuated more. In the time domain that shows as rounded edges."},
-  {q:"A notch filter is set to 50 Hz on a signal with 50 Hz hum. What does the spectrum show?",o:["The 50 Hz line is removed and the neighbouring lines stay", "Every line is reduced", "Only the even harmonics go", "The fundamental moves"],a:0,why:"A notch is narrow: it removes the line at its centre and leaves the rest, which is why it can clean hum without dulling speech."},
+  {q:"A first-order low-pass is set to 1.6 kHz and driven by a 400 Hz square wave. What does the spectrum show?",o:["The 400 Hz fundamental passes, and each harmonic above 1.6 kHz is attenuated 20 dB per decade", "Every harmonic is attenuated equally", "The fundamental is removed", "Only odd harmonics survive"],a:0,why:"Below f0 the response is nearly flat, so the fundamental comes through; above f0 the single pole attenuates every harmonic by 20 dB per decade of its own frequency."},
   {q:"On a real bench, how do you find the cutoff frequency of a low-pass?",o:["Sweep until the output is 3 dB below the passband, or the phase is minus 90 degrees", "Sweep until the output is half the input in volts", "Sweep until the output is zero", "Read the generator dial"],a:0,why:"The two definitions agree for the flat alignment and either can be used. The design sheet gives the number you are checking against."},
   {q:"How do you measure Q on the bench for a low-pass?",o:["Divide the gain at f0 by the passband gain", "Divide f0 by the DC gain", "Read the phase at f0", "Measure the output resistance"],a:0,why:"The peak height relative to the flat gain is Q itself, because the gain at f0 is K times Q. For a band-pass you divide f0 by the 3 dB bandwidth instead."},
   {q:"How do you confirm the order of the filter from measurements?",o:["Read the magnitude one decade above and below f0", "Count the components", "Measure the supply current", "Measure the phase at DC"],a:0,why:"40 dB per decade means second order, 80 means fourth. The Bode plot prints the same slope, so the two can be compared directly."},
@@ -2122,7 +2175,8 @@ function update(){
 function updateWarn(){
   const t=[];
   if(state.topo==='mfbp'&&state.q<0.73)t.push('The MFB band-pass needs Q above 0.71 for a mid-band gain of 1, so Q is held at 0.72 here.');
-  if(state.topo!=='mfbp'&&state.topo!=='notch'&&state.order===4)t.push('4th order uses the Butterworth Q pair 0.541 and 1.307, so the Q knob is parked.');
+  if(state.topo!=='mfbp'&&!FIRST_ORDER(state.topo)&&state.order===4)t.push('4th order uses the Butterworth Q pair 0.541 and 1.307, so the Q knob is parked.');
+  if(FIRST_ORDER(state.topo))t.push('A first-order stage has one pole, so there is no Q to set: the Q knob is parked and the shape is fixed.');
   if(Math.abs(st0().f0-state.fc)/state.fc>0.01)t.push('Standard-value rounding moved f0 from '+fmtF(state.fc)+' to '+fmtF(st0().f0)+' ('+((st0().f0/state.fc-1)*100).toFixed(1)+' %).');
   if(SIM&&SIM.clipHit)t.push('The output hits the ±'+D.rail.toFixed(1)+' V rails: the tops are flat and the spectrum shows new harmonics.');
   if(SIM&&SIM.slewHit)t.push('Slew-rate limited: the op-amp cannot follow the slope, so the waveform is bending into a triangle.');
@@ -2152,9 +2206,17 @@ function bindUI(){
     state.topo=v;
     state.comps=null;
     if(v==='mfbp'&&state.q<1)state.q=2;
-    if(v==='notch'||v==='mfbp'){state.order=2;setSeg('segOrder','2');}
+    if(v==='mfbp')state.order=2;
+    if(FIRST_ORDER(v)){
+      state.order=1;
+      state.fc=v==='lp1'?1591.5:15915.5;
+      state.comps={topo:v,order:1,stages:[v==='lp1'
+        ?{type:'lp1',R1:1e4,C1:1e-8,R2:1e4,R3:1e4}
+        :{type:'hp1',C2:1e-9,R4:1e4,R5:1e4,R6:1e4}]};
+    }
+    setSeg('segOrder',String(state.order));
     const orderBox=$('segOrder').querySelectorAll('button');
-    orderBox.forEach(b=>{b.disabled=(v==='mfbp'||v==='notch');});
+    orderBox.forEach(b=>{b.disabled=(v==='mfbp'||FIRST_ORDER(v));});
     requestUpdate();
   });
   seg('segOrder',v=>{state.order=+v;state.comps=null;requestUpdate();});
@@ -2164,7 +2226,8 @@ function bindUI(){
   seg('segUnit',v=>{state.unitDb=(v==='db');requestUpdate();});
   seg('segPreset',v=>{
     if(v==='voice'){state.topo='sklp';state.order=2;state.fc=3400;state.q=0.707;state.gainDb=6;state.wave='sine';state.freq=1000;state.amp=1;}
-    if(v==='hum'){state.topo='notch';state.order=2;state.fc=50;state.q=5;state.gainDb=0;state.wave='sine';state.freq=50;state.amp=1;}
+    if(v==='first'){state.topo='lp1';state.order=1;state.fc=1591.5;state.gainDb=0;state.wave='sine';state.freq=400;state.amp=1;
+      state.comps={topo:'lp1',order:1,stages:[{type:'lp1',R1:1e4,C1:1e-8,R2:1e4,R3:1e4}]};}
     if(v==='bp'){state.topo='mfbp';state.order=2;state.fc=1000;state.q=10;state.gainDb=6;state.wave='square';state.freq=1000;state.amp=1;}
     if(v==='sub'){state.topo='skhp';state.order=2;state.fc=80;state.q=0.707;state.gainDb=0;state.wave='triangle';state.freq=200;state.amp=1;}
     setSeg('segTopo',state.topo);setSeg('segOrder',state.order);setSeg('segWave',state.wave);
@@ -2268,7 +2331,7 @@ function designText(){
   t+='Course: Electronic Circuits 3, Thebes Academy. Dr. Sayed Soliman.\n';
   t+=TOPO_NAME[state.topo]+(state.order===4?' (4th order cascade)':'')+'\n';
   t+='Targets: f0 = '+fmtF(state.fc)+', Q = '+state.q.toFixed(3)+', output amp = '+state.gainDb.toFixed(1)+' dB\n';
-  t+='Achieved: f0 = '+fmtF(st0().f0)+', Q = '+st0().q.toFixed(3)+', K = '+st0().k.toFixed(3)+', total gain = '+D.gainTot.toFixed(2)+'\n';
+  t+='Achieved: f0 = '+fmtF(st0().f0)+', Q = '+((typeof st0().q==='number'&&isFinite(st0().q))?st0().q.toFixed(3):'none (first order)')+', K = '+st0().k.toFixed(3)+', total gain = '+D.gainTot.toFixed(2)+'\n';
   t+='Op-amp: '+D.op.label+', rails ±'+D.rail.toFixed(1)+' V\n';
   D.stages.forEach((st,i)=>{
     t+='\nStage '+(i+1)+'\n';
@@ -2301,16 +2364,12 @@ function engNumbers(){
   const st=D.stages[0];
   const mag=f=>Math.max(Heval(D,f,state.real).mag,1e-12);
   const f0=Math.max(st.f0,1e-6);
-  const near=st.type==='hp'?f0/10:f0*10;
-  const far=st.type==='hp'?f0/100:f0*100;
+  const isHP=st.type==='hp'||st.type==='hp1';
+  const near=isHP?f0/10:f0*10;
+  const far=isHP?f0/100:f0*100;
   const slope=20*Math.log10(mag(far)/mag(near));
-  const order=2*D.stages.length;
+  const order=D.stages.reduce((a,x)=>a+(x.order||2),0);
   let firstCell='Roll-off',firstVal=slope.toFixed(1)+' dB/dec';
-  if(st.type==='notch'){
-    let deep=1;
-    for(let k=-40;k<=40;k++){const f=f0*Math.pow(1.03,k);const m=mag(f);if(m<deep)deep=m;}
-    firstCell='Notch depth';firstVal=(deep<=1e-3)?'> 60 dB':(-20*Math.log10(deep)).toFixed(1)+' dB';
-  }
   const L=(HARM&&HARM.list)?HARM.list:[];
   let a1=0,s2=0,a1o=0,s2o=0;
   for(let i=0;i<L.length;i++){
@@ -2322,7 +2381,8 @@ function engNumbers(){
   const thdOut=a1o>0?Math.sqrt(s2o)/a1o*100:0;
   const cell=(l,v)=>'<div class="stat"><span>'+l+'</span><strong>'+v+'</strong></div>';
   const bs=$('bodeStats'),ss=$('specStats');
-  if(bs)bs.innerHTML=cell(firstCell,firstVal)+cell('Filter order',order+(order===4?'th':'nd'));
+  const ordTxt=order===1?'1st':(order===3?'3rd':(order===4?'4th':'2nd'));
+  if(bs)bs.innerHTML=cell(firstCell,firstVal)+cell('Filter order',ordTxt);
   if(ss)ss.innerHTML=cell('THD at input',thdIn.toFixed(1)+' %')+cell('THD after filter',thdOut.toFixed(1)+' %')+cell('Fundamental',fmtV(a1));
 }
 
@@ -2443,7 +2503,7 @@ function demoStop(){
   const shared=applyShared();
   const parts=shared?[]:location.hash.replace('#','').split('-');
   for(const t of parts){
-    if(['sklp','skhp','mfbp','notch'].indexOf(t)>=0){state.topo=t;if(t==='mfbp'&&state.q<1)state.q=2;}
+    if(['sklp','skhp','mfbp','lp1','hp1'].indexOf(t)>=0){state.topo=t;if(t==='mfbp'&&state.q<1)state.q=2;}
     if(t==='sq')state.wave='square';
     if(t==='tri')state.wave='triangle';
     if(t==='saw')state.wave='sawtooth';
