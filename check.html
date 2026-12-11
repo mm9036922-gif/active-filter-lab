@@ -1758,43 +1758,43 @@ function drawCircuit(){
     /* twin-T: input bus on the left feeds R1 (top) and C1 (bottom); the two
        centre taps meet at the mid node, which the R5/R6 divider bootstraps */
     s+='<line class="w" x1="18" y1="'+yT+'" x2="18" y2="'+yB+'"/>';
-    s+=wire([[18,yT],[69,yT]]);
-    s+=schR(95,yT,'h','R1',fmtR(st.R1),'R1');
-    s+=wire([[121,yT],[192,yT]]);
-    s+=dot(150,yT);
-    s+=schR(218,yT,'h','R2',fmtR(st.R2),'R2');
-    s+=wire([[244,yT],[286,yT]]);
-    s+=wire([[18,yB],[69,yB]]);
-    s+=schC(95,yB,'h','C1',fmtC(st.C1),'C1');
-    s+=wire([[121,yB],[192,yB]]);
-    s+=dot(150,yB);
-    s+=schC(218,yB,'h','C2',fmtC(st.C2),'C2');
-    s+=wire([[244,yB],[286,yB]]);
+    s+=wire([[18,yT],[124,yT]]);
+    s+=schR(150,yT,'h','R1',fmtR(st.R1),'R1');
+    s+=wire([[176,yT],[247,yT]]);
+    s+=dot(205,yT);
+    s+=schR(273,yT,'h','R2',fmtR(st.R2),'R2');
+    s+=wire([[299,yT],[341,yT]]);
+    s+=wire([[18,yB],[124,yB]]);
+    s+=schC(150,yB,'h','C1',fmtC(st.C1),'C1');
+    s+=wire([[176,yB],[247,yB]]);
+    s+=dot(205,yB);
+    s+=schC(273,yB,'h','C2',fmtC(st.C2),'C2');
+    s+=wire([[299,yB],[341,yB]]);
     /* the shunt pair between the two taps */
-    s+=wire([[150,yT],[150,70]]);
-    s+=schR(150,96,'v','R3',fmtR(st.R3),'R3');
-    s+=wire([[150,122],[150,yMid]]);
-    s+=wire([[150,yB],[150,192]]);
-    s+=schC(150,166,'v','C3',fmtC(st.C3));
-    s+=wire([[150,140],[150,yMid]]);
-    s+=dot(150,yMid);
-    s+='<text class="tag" x="164" y="'+yMid+'">twin-T mid node</text>';
+    s+=wire([[205,yT],[205,70]]);
+    s+=schR(205,96,'v','R3',fmtR(st.R3),'R3');
+    s+=wire([[205,122],[205,yMid]]);
+    s+=wire([[205,yB],[205,192]]);
+    s+=schC(205,166,'v','C3',fmtC(st.C3));
+    s+=wire([[205,140],[205,yMid]]);
+    s+=dot(205,yMid);
+    s+='<text class="tag" x="222" y="'+yMid+'">twin-T mid node</text>';
     /* right tie into the non-inverting input */
-    s+=wire([[286,yT],[286,yB]]);
-    s+=dot(286,yMid);
-    s+=wire([[286,yMid],[330,yMid],[330,yMid-16],[350,yMid-16]]);
-    s+=schOpAmp(350,yMid,false);
-    s+=wire([[428,yMid],[700,yMid]]);
+    s+=wire([[341,yT],[341,yB]]);
+    s+=dot(341,yMid);
+    s+=wire([[341,yMid],[385,yMid],[385,yMid-16],[405,yMid-16]]);
+    s+=schOpAmp(405,yMid,false);
+    s+=wire([[483,yMid],[700,yMid]]);
     s+='<circle cx="704" cy="'+yMid+'" r="4" fill="#3ad6c4"/><text class="outl" x="640" y="'+(yMid-9)+'">Vout</text>';
     /* unity-gain follower return */
-    s+=wire([[350,yMid+16],[336,yMid+16],[336,272],[620,272],[620,yMid]]);
+    s+=wire([[405,yMid+16],[391,yMid+16],[391,272],[620,272],[620,yMid]]);
     s+=dot(620,yMid);
     /* bootstrap divider: Vout -> R5 -> mid node, mid node -> R6 -> ground */
     s+=wire([[620,yMid],[620,22],[52,22],[52,46]]);
     s+=schR(52,72,'v','R5',fmtR(st.R5||0),'R5');
     s+=wire([[52,98],[52,110]]);
     s+=dot(52,110);
-    s+=wire([[52,110],[112,110],[112,yMid],[150,yMid]]);
+    s+=wire([[52,110],[112,110],[112,yMid],[205,yMid]]);
     s+=wire([[52,110],[52,124]]);
     s+=schR(52,150,'v','R6',fmtR(st.R6),'R6');
     s+=schGnd(52,176);
