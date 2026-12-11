@@ -2453,7 +2453,7 @@ const DEMO=[
   {t:'The bench',b:'Every control on this page is a rotary knob: drag it in a circle, roll the wheel, or focus it and use the arrow keys. There is not a single slider.',
    run(){jumpTo('#bench');}},
   {t:'Set the cutoff',b:'The cutoff knob now asks for 1.20 kHz. The page designs the parts, rounds them to standard values, and redraws the schematic - watch R1, R2, C1 and C2 settle.',
-   run(){KSET.fc(1200);KSET.q(0.707);state.order=2;setSeg('segOrder',2);update();jumpTo('#circuit');}},
+   run(){state.topo='sklp';setSeg('segTopo','sklp');KSET.fc(1200);KSET.q(0.707);state.order=2;setSeg('segOrder',2);state.comps=null;update();jumpTo('#circuit');}},
   {t:'The -3 dB point',b:'On the Bode plot the two dashed cyan lines mark where the response is 3 dB below the passband. At Q = 0.707 they land exactly on f0, which is what a Butterworth response means.',
    run(){state.real=false;setSeg('segReal','ideal');update();jumpTo('#bode');}},
   {t:'Raise Q and watch the peak',b:'Q = 5 pushes the response about 14 dB above the passband right at f0. That peak is what an active filter can do and a passive RC cannot.',
